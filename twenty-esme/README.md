@@ -34,6 +34,11 @@ Secrets : uniquement dans `.env` (ignoré par Git) ou en secret réseau de la se
 | `scripts/10_modele_donnees.py` | Objets et champs de la phase 1 (`--dry-run` pour simuler) | Oui, crée ce qui manque, ne supprime rien |
 | `scripts/11_supprimer_demo.py` | Met à la corbeille les données de démo Twenty (liste figée) | Oui (suppression douce) |
 | `scripts/12_import_catalogue.py` | Importe / met à jour les 52 formations de `config/catalogue_2027.csv` (Tarifs 2027) | Oui, rapprochement par code |
+| `scripts/13_devise_euro.py` | Euro par défaut sur tous les montants | Oui |
+| `scripts/14_import_sessions_inter.py` | Sessions inter de `config/sessions_inter_2027.csv` (nom « du … au … ») | Oui, rapprochement par nom, renomme l'ancien format |
+| `scripts/15_modele_formulaires.py` | Champs et objets des formulaires (ligne de formation, candidature…) | Oui, ne supprime rien |
+| `scripts/16_vue_sessions.py` | Liste Sessions : dates de début et de fin en premier | Oui (affichage) |
+| `scripts/18_fiche_entreprise.py` | Fiche, liste et formulaire « + Nouveau » Entreprise : seulement les champs demandés | Oui (affichage, masque sans supprimer) |
 | `scripts/20_pipelines.py` | Champs d'étape, vues Kanban, menu, à partir de `config/pipelines.json` | Oui, crée ce qui manque |
 | `scripts/30_parametres.py` | Crée les paramètres manquants (délais, seuils, fermetures, mode test) sans écraser les réglages | Oui |
 | `scripts/gen_constantes_app.py` | Recopie `config/pipelines.json` dans l'application (à lancer avant `twenty app apply`) | Non |
@@ -152,3 +157,37 @@ correspond pas à la formation, est annulée ou est complète.
 
 Mettre à jour le calendrier : modifier `config/sessions_inter_2027.csv` (ou renvoyer le fichier Excel),
 puis `python scripts/14_import_sessions_inter.py` (seules les nouvelles sessions sont créées).
+
+## Formulaire « Nouveau contact » et fiche Entreprise
+
+### Où le trouver
+- **Fiche d'une entreprise** : bouton **« Ajouter des contacts »**. On saisit un ou plusieurs contacts
+  (« + Ajouter un autre contact »), qui sont rattachés directement à cette entreprise.
+- **Liste Entreprises** : bouton **« Nouvelle entreprise »** : SIRET, puis les contacts, en une fois.
+- **Liste Personnes** : bouton **« Nouveau contact »** : contact d'entreprise ou particulier.
+- Partout : **Cmd+K**, puis « Nouveau contact (formulaire) ».
+
+### Ce qu'il fait
+- **Entreprise** : recherche par SIRET (14 chiffres, clé vérifiée) ou par nom et ville/code postal
+  (API Recherche d'entreprises de l'État, appelée depuis les serveurs de Twenty). Il remplit la
+  raison sociale, le secteur « code NAF – libellé », l'effectif INSEE et son année, la taille pour le
+  financement et l'adresse. Tout reste modifiable. Si le SIRET est déjà dans le CRM, les contacts sont
+  ajoutés à la fiche existante. Les entreprises de la liste « Ne pas prospecter » sont marquées.
+- **OPCO** : « À vérifier » tant que la table officielle IDCC → OPCO n'est pas intégrée
+  (`app/src/data/idcc-opco.ts`) ; le formulaire rappelle le site quel-est-mon-opco.francecompetences.fr.
+- **Contact** : civilité, nom, prénom, poste obligatoires, au moins un téléphone ou un mail.
+  **Particulier** : mail, téléphone, statut et métier obligatoires, champs selon le statut.
+- **Doublons** : un mail déjà connu bloque (lien vers la fiche existante) ; un téléphone déjà connu
+  demande une confirmation.
+- Porteur d'affaires (la personne connectée par défaut), origine, commentaire (devient une note),
+  « Ne pas contacter ». Le consentement de prospection n'est **jamais** coché par le formulaire.
+
+### Fiche Entreprise allégée (`scripts/18_fiche_entreprise.py`)
+La fiche, la liste et le formulaire « + Nouveau » n'affichent que : SIRET, secteur, OPCO, effectif,
+année de l'effectif, taille, adresse (+ « Ne pas prospecter » sur la fiche), puis les blocs
+**Contacts** et **Affaires**. Les autres champs sont **masqués, pas supprimés** : leurs données restent.
+
+### À faire à l'écran (impossible avec la clé API)
+Désactiver le workflow d'exemple de Twenty **« Create company when adding a new person »**
+(Paramètres → Workflows). Il crée une entreprise à partir du domaine du mail (ex. « gmail.com ») et y
+déplace le contact, même quand le contact a déjà son entreprise.

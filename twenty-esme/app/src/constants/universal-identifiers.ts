@@ -37,3 +37,15 @@ export const ZADARMA = {
 // Session choisie sur une affaire
 export const LF_AFFAIRE_SESSION_MODIFIEE = 'ed8df63b-29ac-4464-96d3-b254e7d0d9b1';
 export const LF_AFFAIRE_SESSION_CREEE = 'b3defb63-d854-48ad-8598-1f4bdd77d8e0';
+
+// Formulaire « Nouveau contact »
+export const FORMULAIRE_CONTACT = {
+  lfEntreprise: '22691669-e535-4268-85e5-4cbe7354ad29',
+  lfContexte: '8eb0e140-cc00-4946-aa6e-9a3c8ba8e4c0',
+  lfEnregistrer: '8356baee-2fcf-4346-8588-45eae8fbc896',
+  front: '154d98f0-8eee-4bc3-8d4c-a9a2dda449b0',
+  cmdPersonnes: '9a8da663-0201-4f26-8f75-d2a2770219d8',
+  cmdEntreprisesListe: '907f8b98-6aa1-41c4-baf6-fab02d75dd70',
+  cmdEntrepriseFiche: 'a137cf7d-2f0a-4df0-8c40-edf4a1f88527',
+  cmdGlobal: 'd57ccabd-9ea9-476a-9dc4-d7601d96b13a',
+};
