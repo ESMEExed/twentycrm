@@ -1,0 +1,133 @@
+code;ville;debut;fin;creneau;formateur;dates_repli;etat;note_dates
+SOFT 300;Lyon;2027-01-05;2027-01-06;JOURNEE;LAFAILLE;;Dates proposées par ESME EE — formateur à identifier;
+STRA 100;Paris;2027-01-05;2027-01-06;JOURNEE;LAFAILLE;;Dates proposées par ESME EE — formateur à identifier;
+IA 300;Lyon;2027-01-07;2027-01-07;MATIN;Antoine Oger;;Dates proposées par ESME EE — formateur à identifier;07/01/2027 (matin)
+PROJ 100;Paris;2027-01-18;2027-01-21;JOURNEE;Abdelhakim Benzerdjeb;;Proposée par le formateur — à confirmer par ESME EE;
+ENRJ 200;Lyon;2027-01-19;2027-01-20;JOURNEE;HILARIO ?;;Dates proposées par ESME EE — formateur à identifier;
+IA 100;Lyon;2027-01-21;2027-01-21;JOURNEE;Antoine Oger;;Dates proposées par ESME EE — formateur à identifier;
+CYB 300;Paris;2027-01-26;2027-01-26;JOURNEE;Armand Taheri;25/01/2027, 28/01/2027;Proposée par le formateur — à confirmer par ESME EE;
+INTR 110;Paris;2027-01-27;2027-01-28;JOURNEE;Kujawa ? 146 LIGNE;;Dates proposées par ESME EE — formateur à identifier;
+PV 100;Lyon;2027-01-27;2027-01-29;JOURNEE;HESPUL – Bruno Gaiddon;;Proposée par le formateur — à confirmer par ESME EE;
+SGRID 100;Paris;2027-01-29;2027-01-29;JOURNEE;Samantha Soundaravelou;;Proposée par le formateur — à confirmer par ESME EE;
+IA 100;Paris;2027-02-02;2027-02-02;JOURNEE;Antoine Oger;03/02/2027;Proposée par le formateur — à confirmer par ESME EE;
+SGRID 100;Lyon;2027-02-03;2027-02-03;JOURNEE;Samantha Soundaravelou;;Proposée par le formateur — à confirmer par ESME EE;
+SOFT 300;Paris;2027-02-03;2027-02-04;JOURNEE;LAFAILLE;;Dates proposées par ESME EE — formateur à identifier;
+HT 200;Paris;2027-02-09;2027-02-11;JOURNEE;Frédéric Loustalet;;Proposée par le formateur — à confirmer par ESME EE;
+IA 200;Lyon;2027-02-09;2027-02-09;JOURNEE;Antoine Oger;;Dates proposées par ESME EE — formateur à identifier;
+ENR 100;Paris;2027-02-16;2027-02-17;JOURNEE;Patrick Lubszynski;;Proposée par le formateur — à confirmer par ESME EE;
+PV 110;Paris;2027-02-18;2027-02-18;JOURNEE;Patrick Lubszynski;;Proposée par le formateur — à confirmer par ESME EE;
+STK 100;Lyon;2027-02-18;2027-02-19;JOURNEE;HESPUL – Bruno Gaiddon;;Proposée par le formateur — à confirmer par ESME EE;
+ENR 100;Lyon;2027-02-23;2027-02-24;JOURNEE;Patrick Lubszynski;;Proposée par le formateur — à confirmer par ESME EE;
+INTR 120;Paris;2027-02-24;2027-02-25;JOURNEE;Jérome KUJAWA;;Dates proposées par ESME EE — formateur à identifier;
+PV 110;Lyon;2027-02-25;2027-02-25;JOURNEE;Patrick Lubszynski;;Proposée par le formateur — à confirmer par ESME EE;
+FA 400;Paris;2027-03-01;2027-03-02;JOURNEE;Alexandre BA ?;;Dates proposées par ESME EE — formateur à identifier;
+STRA 300;Lyon;2027-03-02;2027-03-03;JOURNEE;LAFAILLE;;Dates proposées par ESME EE — formateur à identifier;
+IA 300;Paris;2027-03-03;2027-03-03;MATIN;Antoine Oger;04/03/2027;Proposée par le formateur — à confirmer par ESME EE;03/03/2027 (matin)
+SOFT 110;Paris;2027-03-04;2027-03-05;JOURNEE;Claudio COLLANGELO (via Jérôme KUJAWA) ?;;Dates proposées par ESME EE — formateur à identifier;
+CYB 100;Paris;2027-03-09;2027-03-09;JOURNEE;Armand Taheri;10/03/2027, 23/03/2027;Proposée par le formateur — à confirmer par ESME EE;
+HT 200;Lyon;2027-03-09;2027-03-11;JOURNEE;Frédéric Loustalet;;Proposée par le formateur — à confirmer par ESME EE;
+DATAC 200;Paris;2027-03-11;2027-03-12;JOURNEE;Hilario Rodriguez;;Proposée par le formateur — à confirmer par ESME EE;
+IA 200;Paris;2027-03-16;2027-03-16;JOURNEE;Antoine Oger;17/03/2027;Proposée par le formateur — à confirmer par ESME EE;
+LEAD 100;Paris;2027-03-16;2027-03-17;JOURNEE;Jérome KUJAWA;;Dates proposées par ESME EE — formateur à identifier;
+PV 100;Paris;2027-03-17;2027-03-19;JOURNEE;HESPUL – Bruno Gaiddon;;Proposée par le formateur — à confirmer par ESME EE;
+HT 100;Paris;2027-03-23;2027-03-25;JOURNEE;Pascal Hugot;;Retenue par ESME EE — à confirmer au formateur;
+DL 100;Lyon;2027-03-25;2027-03-25;JOURNEE;Alexandre BA ?;;Dates proposées par ESME EE — formateur à identifier;
+PROJ 210;Paris;2027-03-30;2027-03-30;JOURNEE;Abdelhakim Benzerdjeb;;Retenue par ESME EE — à confirmer au formateur;
+PROJ 220;Paris;2027-03-31;2027-04-01;JOURNEE;Abdelhakim Benzerdjeb;;Retenue par ESME EE — à confirmer au formateur;
+PV 250;Lyon;2027-04-01;2027-04-01;JOURNEE;Patrick Lubszynski;;Dates proposées par ESME EE — formateur à identifier;
+INTR 130;Paris;2027-04-05;2027-04-06;JOURNEE;Jérome KUJAWA;;Dates proposées par ESME EE — formateur à identifier;
+FA 410;Paris;2027-04-06;2027-04-06;JOURNEE;Alexandre BA ?;;Dates proposées par ESME EE — formateur à identifier;
+SOFT 100;Paris;2027-04-07;2027-04-07;JOURNEE;Claudio COLLANGELO (via Jérôme KUJAWA);;Dates proposées par ESME EE — formateur à identifier;
+STRA 100;Lyon;2027-04-13;2027-04-14;JOURNEE;LAFAILLE;;Dates proposées par ESME EE — formateur à identifier;
+IA 310;Paris;2027-04-14;2027-04-14;JOURNEE;Antoine Oger;13/04/2027;Proposée par le formateur — à confirmer par ESME EE;
+CYB 110;Paris;2027-04-21;2027-04-21;JOURNEE;Armand Taheri;13/05/2027, 25/05/2027, 27/05/2027, 01/06/2027;Proposée par le formateur — à confirmer par ESME EE;
+ENRJ 200;Paris;2027-04-22;2027-04-23;JOURNEE;Hilario Rodriguez;;Proposée par le formateur — à confirmer par ESME EE;
+LEAD 300;Paris;2027-04-28;2027-04-30;JOURNEE;Jérome KUJAWA;;Dates proposées par ESME EE — formateur à identifier;
+INTR 150;Paris;2027-05-04;2027-05-05;JOURNEE;Jérome KUJAWA;;Dates proposées par ESME EE — formateur à identifier;
+PROJ 230;Paris;2027-05-10;2027-05-11;JOURNEE;HMC Advisory/ MARINE ?;13/05/2027 au 14/05/2027;Proposée par le formateur — à confirmer par ESME EE;
+PV 250;Paris;2027-05-12;2027-05-12;JOURNEE;Patrick Lubszynski;;Dates proposées par ESME EE — formateur à identifier;
+ENRJ 210;Paris;2027-05-13;2027-05-14;JOURNEE;Hilario Rodriguez;;Proposée par le formateur — à confirmer par ESME EE;
+IA 400;Paris;2027-05-18;2027-05-18;MATIN;Antoine Oger;12/05/2027;Proposée par le formateur — à confirmer par ESME EE;18/05/2027 (matin)
+IA 410;Paris;2027-05-18;2027-05-18;APRES_MIDI;Antoine Oger;12/05/2027;Proposée par le formateur — à confirmer par ESME EE;18/05/2027 (après-midi)
+IA 420;Paris;2027-05-19;2027-05-19;JOURNEE;Antoine Oger;13/05/2027;Proposée par le formateur — à confirmer par ESME EE;
+STK 100;Paris;2027-05-20;2027-05-21;JOURNEE;HESPUL – Bruno Gaiddon;;Proposée par le formateur — à confirmer par ESME EE;
+PROJ 240;Paris;2027-05-24;2027-05-24;JOURNEE;HMC Advisory ( MAFFRE MAUCOUR);28/05/2027, 31/05/2027, 04/06/2027;Proposée par le formateur — à confirmer par ESME EE;
+FA 420;Paris;2027-05-25;2027-05-25;JOURNEE;Alexandre BA ?;;Dates proposées par ESME EE — formateur à identifier;
+STRA 101;Paris;2027-05-26;2027-06-14;JOURNEE;LAFAILLE;;Dates proposées par ESME EE — formateur à identifier;26/05/2027 au 28/05/2027, puis le 14/06/2027
+SOFT 100;Lyon;2027-05-27;2027-05-27;JOURNEE;Claudio COLLANGELO (via Jérôme KUJAWA);;Dates proposées par ESME EE — formateur à identifier;
+HT 300;Paris;2027-05-31;2027-06-03;JOURNEE;PASCAl Hugot ?;;Dates proposées par ESME EE — formateur à identifier;
+FA 400;Lyon;2027-06-01;2027-06-02;JOURNEE;Alexandre BA ?;;Dates proposées par ESME EE — formateur à identifier;
+SGRID 100;Lyon;2027-06-04;2027-06-04;JOURNEE;Samantha Soundaravelou;;Proposée par le formateur — à confirmer par ESME EE;
+SGRID 100;Paris;2027-06-07;2027-06-07;JOURNEE;Samantha Soundaravelou;;Proposée par le formateur — à confirmer par ESME EE;
+INTR 140;Paris;2027-06-08;2027-06-09;JOURNEE;Jérome KUJAWA;;Dates proposées par ESME EE — formateur à identifier;
+PROJ 250;Paris;2027-06-10;2027-06-11;JOURNEE;Hilario Rodriguez;;Proposée par le formateur — à confirmer par ESME EE;
+PROJ 100;Paris;2027-06-15;2027-06-18;JOURNEE;Abdelhakim Benzerdjeb;;Formateur sans contrainte d'agenda — dates proposées par ESME EE, à confirmer au formateur;
+CYB 300;Lyon;2027-06-22;2027-06-22;JOURNEE;Armand Taheri;;Proposée par le formateur — à confirmer par ESME EE;22/06/2027 (J1 du bloc Lyon)
+LEAD 200;Paris;2027-06-22;2027-06-23;JOURNEE;LAFAILLE;;Dates proposées par ESME EE — formateur à identifier;
+CYB 100;Lyon;2027-06-23;2027-06-23;JOURNEE;Armand Taheri;;Proposée par le formateur — à confirmer par ESME EE;23/06/2027 (J2 du bloc Lyon)
+CYB 110;Lyon;2027-06-24;2027-06-24;JOURNEE;Armand Taheri;;Proposée par le formateur — à confirmer par ESME EE;24/06/2027 (J3 du bloc Lyon)
+DL 100;Paris;2027-06-24;2027-06-24;JOURNEE;Alexandre BA ?;;Dates proposées par ESME EE — formateur à identifier;
+HT 100;Lyon;2027-06-29;2027-07-01;JOURNEE;Pascal Hugot;;Retenue par ESME EE — à confirmer au formateur;
+STRA 110;Paris;2027-06-29;2027-07-02;JOURNEE;LAFAILLE;;Dates proposées par ESME EE — formateur à identifier;
+FA 410;Lyon;2027-07-06;2027-07-06;JOURNEE;Alexandre BA ?;;Dates proposées par ESME EE — formateur à identifier;
+PROJ 210;Paris;2027-07-06;2027-07-06;JOURNEE;Abdelhakim Benzerdjeb;;Formateur sans contrainte d'agenda — dates proposées par ESME EE, à confirmer au formateur;
+PROJ 220;Paris;2027-07-07;2027-07-08;JOURNEE;Abdelhakim Benzerdjeb;;Formateur sans contrainte d'agenda — dates proposées par ESME EE, à confirmer au formateur;
+INTR 110;Paris;2027-09-01;2027-09-02;JOURNEE;Jérome KUJAWA;;Dates proposées par ESME EE — formateur à identifier;
+IA 310;Lyon;2027-09-07;2027-09-07;JOURNEE;Antoine Oger;;Dates proposées par ESME EE — formateur à identifier;
+FA 420;Paris;2027-09-08;2027-09-08;JOURNEE;Alexandre BA ?;;Dates proposées par ESME EE — formateur à identifier;
+PV 100;Lyon;2027-09-08;2027-09-10;JOURNEE;HESPUL – Bruno Gaiddon;;Proposée par le formateur — à confirmer par ESME EE;
+CYB 300;Paris;2027-09-09;2027-09-09;JOURNEE;Armand Taheri;08/09/2027, 14/09/2027;Proposée par le formateur — à confirmer par ESME EE;
+HT 200;Paris;2027-09-15;2027-09-17;JOURNEE;Frédéric Loustalet;;Proposée par le formateur — à confirmer par ESME EE;
+SGRID 100;Paris;2027-09-17;2027-09-17;JOURNEE;Samantha Soundaravelou;;Proposée par le formateur — à confirmer par ESME EE;
+PV 110;Paris;2027-09-21;2027-09-21;JOURNEE;Patrick Lubszynski;;Proposée par le formateur — à confirmer par ESME EE;
+IA 300;Paris;2027-09-22;2027-09-22;MATIN;Antoine Oger;16/09/2027;Proposée par le formateur — à confirmer par ESME EE;22/09/2027 (matin)
+DATAC 200;Paris;2027-09-23;2027-09-24;JOURNEE;Hilario Rodriguez;;Proposée par le formateur — à confirmer par ESME EE;
+STK 100;Lyon;2027-09-23;2027-09-24;JOURNEE;HESPUL – Bruno Gaiddon;;Proposée par le formateur — à confirmer par ESME EE;
+SGRID 100;Lyon;2027-09-24;2027-09-24;JOURNEE;Samantha Soundaravelou;;Proposée par le formateur — à confirmer par ESME EE;
+SOFT 110;Paris;2027-09-27;2027-09-28;JOURNEE;Claudio COLLANGELO (via Jérôme KUJAWA);;Dates proposées par ESME EE — formateur à identifier;
+PV 110;Lyon;2027-09-28;2027-09-28;JOURNEE;Patrick Lubszynski;;Proposée par le formateur — à confirmer par ESME EE;
+INTR 120;Paris;2027-09-29;2027-09-30;JOURNEE;Jérome KUJAWA;;Dates proposées par ESME EE — formateur à identifier;
+CYB 100;Paris;2027-09-29;2027-09-29;JOURNEE;Armand Taheri;30/09/2027, 27/09/2027;Proposée par le formateur — à confirmer par ESME EE;
+IA 400;Lyon;2027-09-29;2027-09-29;MATIN;Antoine Oger;;Dates proposées par ESME EE — formateur à identifier;29/09/2027 (matin)
+IA 410;Lyon;2027-09-29;2027-09-29;APRES_MIDI;Antoine Oger;;Dates proposées par ESME EE — formateur à identifier;29/09/2027 (après-midi)
+IA 420;Lyon;2027-09-30;2027-09-30;JOURNEE;Antoine Oger;;Dates proposées par ESME EE — formateur à identifier;
+PROJ 230;Paris;2027-09-30;2027-10-01;JOURNEE;HMC Advisory MARINE ?;27/09/2027 au 28/09/2027;Proposée par le formateur — à confirmer par ESME EE;
+CYB 300;Lyon;2027-10-05;2027-10-05;JOURNEE;Armand Taheri;;Proposée par le formateur — à confirmer par ESME EE;05/10/2027 (J1 du bloc Lyon)
+FA 400;Paris;2027-10-05;2027-10-06;JOURNEE;Alexandre BA ?;;Dates proposées par ESME EE — formateur à identifier;
+CYB 100;Lyon;2027-10-06;2027-10-06;JOURNEE;Armand Taheri;;Proposée par le formateur — à confirmer par ESME EE;06/10/2027 (J2 du bloc Lyon)
+CYB 110;Lyon;2027-10-07;2027-10-07;JOURNEE;Armand Taheri;;Proposée par le formateur — à confirmer par ESME EE;07/10/2027 (J3 du bloc Lyon)
+ENR 100;Paris;2027-10-07;2027-10-08;JOURNEE;Patrick Lubszynski;;Dates proposées par ESME EE — formateur à identifier;
+HT 100;Paris;2027-10-12;2027-10-14;JOURNEE;Pascal Hugot;;Retenue par ESME EE — à confirmer au formateur;
+ENRJ 200;Paris;2027-10-14;2027-10-15;JOURNEE;Hilario Rodriguez;;Proposée par le formateur — à confirmer par ESME EE;
+SOFT 100;Paris;2027-10-19;2027-10-19;JOURNEE;Claudio COLLANGELO (via Jérôme KUJAWA);;Dates proposées par ESME EE — formateur à identifier;
+IA 200;Paris;2027-10-20;2027-10-20;JOURNEE;Antoine Oger;21/10/2027;Proposée par le formateur — à confirmer par ESME EE;
+LEAD 100;Paris;2027-10-21;2027-10-22;JOURNEE;Jérome KUJAWA;;Dates proposées par ESME EE — formateur à identifier;
+LEAD 200;Lyon;2027-10-26;2027-10-27;JOURNEE;LAFAILLE;;Dates proposées par ESME EE — formateur à identifier;
+INTR 130;Paris;2027-10-27;2027-10-28;JOURNEE;Jérome KUJAWA;;Dates proposées par ESME EE — formateur à identifier;
+IA 100;Paris;2027-10-27;2027-10-27;JOURNEE;Antoine Oger;26/10/2027;Proposée par le formateur — à confirmer par ESME EE;
+STRA 100;Paris;2027-10-28;2027-10-29;JOURNEE;LAFAILLE;;Dates proposées par ESME EE — formateur à identifier;
+FA 410;Paris;2027-11-02;2027-11-02;JOURNEE;Alexandre BA ?;;Dates proposées par ESME EE — formateur à identifier;
+DL 100;Paris;2027-11-04;2027-11-04;JOURNEE;Alexandre BA ?;;Dates proposées par ESME EE — formateur à identifier;
+STRA 300;Paris;2027-11-08;2027-11-09;JOURNEE;LAFAILLE;;Dates proposées par ESME EE — formateur à identifier;
+PV 250;Paris;2027-11-10;2027-11-10;JOURNEE;Patrick Lubszynski;;Dates proposées par ESME EE — formateur à identifier;
+PROJ 240;Paris;2027-11-15;2027-11-15;JOURNEE;HMC Advisory (HERMANTN ? );19/11/2027, 22/11/2027, 26/11/2027;Proposée par le formateur — à confirmer par ESME EE;
+CYB 110;Paris;2027-11-16;2027-11-16;JOURNEE;Armand Taheri;17/11/2027, 18/11/2027;Proposée par le formateur — à confirmer par ESME EE;
+ENRJ 210;Lyon;2027-11-16;2027-11-17;JOURNEE;Hilario Rodriguez;;Dates proposées par ESME EE — formateur à identifier;
+IA 310;Paris;2027-11-17;2027-11-17;JOURNEE;Antoine Oger;;Proposée par le formateur — à confirmer par ESME EE;
+ENRJ 210;Paris;2027-11-18;2027-11-19;JOURNEE;Hilario Rodriguez;;Proposée par le formateur — à confirmer par ESME EE;
+STK 100;Paris;2027-11-18;2027-11-19;JOURNEE;HESPUL – Bruno Gaiddon;;Proposée par le formateur — à confirmer par ESME EE;
+INTR 150;Paris;2027-11-24;2027-11-25;JOURNEE;Jérome KUJAWA;;Dates proposées par ESME EE — formateur à identifier;
+FA 420;Lyon;2027-11-24;2027-11-24;JOURNEE;Alexandre BA ?;;Dates proposées par ESME EE — formateur à identifier;
+IA 400;Paris;2027-11-24;2027-11-24;MATIN;Antoine Oger;23/11/2027;Proposée par le formateur — à confirmer par ESME EE;24/11/2027 (matin)
+IA 410;Paris;2027-11-24;2027-11-24;APRES_MIDI;Antoine Oger;23/11/2027;Proposée par le formateur — à confirmer par ESME EE;24/11/2027 (après-midi)
+DATAC 200;Lyon;2027-11-25;2027-11-26;JOURNEE;Hilario Rodriguez;;Dates proposées par ESME EE — formateur à identifier;
+IA 420;Paris;2027-11-25;2027-11-25;JOURNEE;Antoine Oger;24/11/2027;Proposée par le formateur — à confirmer par ESME EE;
+LEAD 200;Paris;2027-11-29;2027-11-30;JOURNEE;LAFAILLE;;Dates proposées par ESME EE — formateur à identifier;
+HT 300;Lyon;2027-11-30;2027-12-03;JOURNEE;PASCAL HUGOT ?;;Dates proposées par ESME EE — formateur à identifier;
+LEAD 300;Paris;2027-12-01;2027-12-03;JOURNEE;Jérome KUJAWA;;Dates proposées par ESME EE — formateur à identifier;
+SOFT 300;Paris;2027-12-06;2027-12-07;JOURNEE;LAFAILLE;;Dates proposées par ESME EE — formateur à identifier;
+SOFT 110;Lyon;2027-12-07;2027-12-08;JOURNEE;Claudio COLLANGELO (via Jérôme KUJAWA);;Dates proposées par ESME EE — formateur à identifier;
+PV 100;Paris;2027-12-08;2027-12-10;JOURNEE;HESPUL – Bruno Gaiddon;;Proposée par le formateur — à confirmer par ESME EE;
+PROJ 250;Paris;2027-12-09;2027-12-10;JOURNEE;Hilario Rodriguez;;Proposée par le formateur — à confirmer par ESME EE;
+HT 300;Paris;2027-12-14;2027-12-17;JOURNEE;;;Dates proposées par ESME EE — formateur à identifier;
+INTR 140;Paris;2027-12-22;2027-12-23;JOURNEE;Jérome KUJAWA;;Dates proposées par ESME EE — formateur à identifier;

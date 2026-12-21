@@ -33,3 +33,7 @@ export const ZADARMA = {
   cmdAppelerPersonne: '6224efae-7e27-4ec9-93d1-1dd5572db659',
   cmdAppelerAffaire: 'af3636a2-2a81-4753-9be5-62e2ad2a7bef',
 };
+
+// Session choisie sur une affaire
+export const LF_AFFAIRE_SESSION_MODIFIEE = 'ed8df63b-29ac-4464-96d3-b254e7d0d9b1';
+export const LF_AFFAIRE_SESSION_CREEE = 'b3defb63-d854-48ad-8598-1f4bdd77d8e0';

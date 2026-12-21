@@ -160,6 +160,11 @@ def build(m: Metadata) -> None:
     m.ensure_field(s, "dateLimiteConfirmation", "DATE", "Date limite de confirmation", icon="IconAlarm",
                    description="Début − 15 jours ouvrés (calculé par workflow)")
     m.ensure_field(s, "formateur", "TEXT", "Formateur", icon="IconChalkboard")
+    m.ensure_field(s, "creneau", "SELECT", "Créneau", icon="IconClock", options=opts(
+        ("JOURNEE", "Journée(s) complète(s)"), ("MATIN", "Matin"), ("APRES_MIDI", "Après-midi")))
+    m.ensure_field(s, "datesRepli", "TEXT", "Dates de repli", icon="IconCalendarRepeat")
+    m.ensure_field(s, "etatProgrammation", "TEXT", "État de la programmation", icon="IconInfoCircle",
+                   description="Ex. « Proposée par le formateur — à confirmer par ESME EE »")
     m.ensure_field(s, "publicPoei", "SELECT", "Public POEI", options=PUBLIC_POEI, icon="IconUsersGroup",
                    description="Ne jamais mélanger ingénieurs et techniciens dans une session")
 

@@ -11,6 +11,7 @@ Scripts versionnés et relançables pour paramétrer l'espace Twenty `esme-execu
 | 1. Modèle de données | Fait : 6 objets, ~120 champs et relations ; démo supprimée (corbeille) |
 | 2. Pipelines | Fait : 5 champs d'étape, 5 vues Kanban, dossier de menu « Pipelines » |
 | 3. Automatisations (sans mail) | Faites et testées : voir « Automatismes » ci-dessous |
+| Sessions inter 2027 | 130 sessions importées depuis la programmation (`config/sessions_inter_2027.csv`) ; STRA 300 en attente (absente des tarifs) |
 | Téléphonie Zadarma | Pont maison installé, inactif tant que les clés Zadarma ne sont pas saisies (voir « Téléphonie Zadarma ») |
 | 3. Séquences de mails, IA | En attente des modèles de mails et des boîtes Outlook |
 | 4 à 6 | À faire |
@@ -86,6 +87,7 @@ Nécessite Node.js 24.5 ou plus récent. Chacun utilise **sa propre clé API**. 
 | `participation-modifiee` | Création / modification d'une participation | Recompte les inscrits ; alerte à 10/12 et à 12/12 |
 | `verification-quotidienne` | Jours ouvrés, 8 h Paris | Sessions à confirmer ou annuler (alerte sous le seuil d'ouverture) ; relance des factures impayées |
 
+| `affaire-session-creee` / `affaire-session-modifiee` | Choix d'une session sur une affaire | Formation remplie depuis la session ; alerte si la session ne correspond pas à la formation, si elle est annulée ou complète |
 | `zadarma-appeler` | Bouton épinglé « Appeler » sur une personne ou une affaire | Fait sonner le poste du conseiller puis appelle le contact ; bloqué si « Ne plus contacter » ou « Ne pas prospecter » |
 | `zadarma-webhook` | Notifications Zadarma (signées) | Crée l'appel (objets natifs Appel / Enregistrement), le rattache à la personne, l'affaire et l'entreprise, met à jour la date du dernier contact si l'appel a abouti |
 | `zadarma-suivi` | Toutes les 15 minutes | Lien d'enregistrement, transcription, résumé IA, note sur la personne et l'affaire |
@@ -139,3 +141,14 @@ Règles respectées :
 - Calcul des signatures Zadarma, numéros, heures de Paris, statuts : 8 tests unitaires (`app/src/lib/__tests__/zadarma.test.ts`).
 - Création des objets natifs Appel, Cible, Participant, Enregistrement (avec résumé et lien) par l'API : test réalisé puis supprimé.
 - Adresse de notification déployée : elle répond au test d'adresse de Zadarma, et refuse les notifications tant que les clés ne sont pas saisies.
+
+## Choisir une date de session sur une affaire
+
+Twenty ne propose pas de liste déroulante qui se filtre selon un autre champ. Les sessions sont donc
+nommées « CODE – Ville – JJ/MM/AAAA » (ex. « HT 300 – Paris – 31/05/2027 ») : dans le champ **Session**
+de l'affaire, taper le code de la formation (« HT 300 ») n'affiche que ses dates. La formation de
+l'affaire se remplit alors toute seule, et une tâche d'alerte est créée si la session choisie ne
+correspond pas à la formation, est annulée ou est complète.
+
+Mettre à jour le calendrier : modifier `config/sessions_inter_2027.csv` (ou renvoyer le fichier Excel),
+puis `python scripts/14_import_sessions_inter.py` (seules les nouvelles sessions sont créées).
