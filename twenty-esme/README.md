@@ -10,7 +10,9 @@ Scripts versionnés et relançables pour paramétrer l'espace Twenty `esme-execu
 | Workflow de test | Installé via l'application `app/` ; à lancer depuis Twenty (Cmd+K) |
 | 1. Modèle de données | Fait : 6 objets, ~120 champs et relations ; démo supprimée (corbeille) |
 | 2. Pipelines | Fait : 5 champs d'étape, 5 vues Kanban, dossier de menu « Pipelines » |
-| 3 à 6 | À faire |
+| 3. Automatisations (sans mail) | Faites et testées : voir « Automatismes » ci-dessous |
+| 3. Séquences de mails, IA | En attente des modèles de mails et des boîtes Outlook |
+| 4 à 6 | À faire |
 
 ## Installation
 
@@ -31,6 +33,8 @@ Secrets : uniquement dans `.env` (ignoré par Git) ou en secret réseau de la se
 | `scripts/11_supprimer_demo.py` | Met à la corbeille les données de démo Twenty (liste figée) | Oui (suppression douce) |
 | `scripts/12_import_catalogue.py` | Importe / met à jour les 52 formations de `config/catalogue_2027.csv` (Tarifs 2027) | Oui, rapprochement par code |
 | `scripts/20_pipelines.py` | Champs d'étape, vues Kanban, menu, à partir de `config/pipelines.json` | Oui, crée ce qui manque |
+| `scripts/30_parametres.py` | Crée les paramètres manquants (délais, seuils, fermetures, mode test) sans écraser les réglages | Oui |
+| `scripts/gen_constantes_app.py` | Recopie `config/pipelines.json` dans l'application (à lancer avant `twenty app apply`) | Non |
 | `scripts/90_donnees_test.py` | Affaires fictives « TEST » (champ Donnée de test coché) | Oui |
 | `app/` | Application Twenty : workflows, fonctions, agents (`twenty app apply`) | Oui |
 
@@ -69,3 +73,20 @@ Nécessite Node.js 24.5 ou plus récent. Chacun utilise **sa propre clé API**. 
 - Le champ natif « Stage » n'est pas utilisé : la « Phase globale » est un champ dédié, alimenté par workflow.
 - Le champ « Rôle » des personnes s'appelle `rolesContact` (`roles` est un nom réservé par Twenty).
 - Appels : objets natifs `call` / `callRecording`.
+
+## Automatismes (application `app/`)
+
+| Automatisme | Déclencheur | Ce qu'il fait |
+|---|---|---|
+| `affaire-creee` | Création d'une affaire | Tourniquet si pas de conseiller ; première étape + phase globale ; alerte « Ne pas prospecter » ; alerte si l'entreprise est déjà suivie par un autre conseiller, sinon le conseiller devient responsable du compte |
+| `affaire-etape-modifiee` | Changement d'étape | Phase globale ; Gagné → tâche « dossier Queoval » ; Perdu sans motif → tâche ; Perdu → tâche « nouveau contact à 3 mois » ; Facturé → date de facturation |
+| Workflow « RDV planifié » | Bouton épinglé sur une affaire | Étape RDV du pipeline, date du dernier contact, tâche « Préparer le RDV » (J+1 ouvré, 9 h) |
+| `session-calculs` | Création / modification d'une session | Date limite de confirmation (début − 15 jours ouvrés, fériés et fermetures exclus) ; places restantes |
+| `participation-modifiee` | Création / modification d'une participation | Recompte les inscrits ; alerte à 10/12 et à 12/12 |
+| `verification-quotidienne` | Jours ouvrés, 8 h Paris | Sessions à confirmer ou annuler (alerte sous le seuil d'ouverture) ; relance des factures impayées |
+
+Les tâches ne sont jamais créées deux fois (clé d'unicité dans le stockage clé-valeur de l'application).
+
+## Où régler les délais
+
+Dans Twenty, objet **Paramètres** (menu de gauche). Modifier la colonne « Valeur (nombre) » ou « Valeur (texte) » : effet immédiat, sans redéploiement. Les jours fériés français sont calculés automatiquement ; les fermetures ESME s'ajoutent dans `FERMETURES`.

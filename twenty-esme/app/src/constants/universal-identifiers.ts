@@ -10,3 +10,11 @@ export const WF_TEST = {
   trigger: 'b38f458c-2928-4aab-968b-b71948af31ac',
   createNote: '40cb5f3c-0bed-4877-b1bd-920101b9d6b4',
 };
+
+// Bouton « RDV planifié »
+export const WF_RDV = {
+  workflow: '81d334c9-b502-4c77-bc2c-fb908f6c5660',
+  trigger: '437819fe-97ef-409f-b271-7d47a385c5d4',
+  step: '175183dd-6817-4cca-b02d-65ac5022769d',
+};
+export const LF_RDV_PLANIFIE = '07157e41-e42c-424d-83f4-b7c4b1900b7e';
