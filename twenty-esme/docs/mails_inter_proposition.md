@@ -20,7 +20,7 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 2. Pas de réponse après 5 jours ouvrés → **mail 4**.
 3. Toujours rien après 10 jours ouvrés → **mail 5** (dernier message).
 
-**Ensuite, pour tous** : un mail à chaque étape (mails 6 à 14).
+**Ensuite** : un mail à chaque étape. Les entreprises reçoivent les mails 6 à 14. Les particuliers reçoivent leur version, dont le nom finit par PART, DE, SAL ou AUT.
 
 **Les relances s'arrêtent dès que** l'opportunité change d'étape, que le contact est marqué « Ne plus contacter », ou qu'il répond STOP.
 
@@ -53,6 +53,7 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 | `{Nb participants}` | Ex. 3 | Opportunité → Participants prévus |
 | `{Montant}` | Ex. 10 800 € | Opportunité → Montant |
 | `{Réf. devis}` | Numéro Queoval | Opportunité → Réf. devis Queoval |
+| `{Financeur}` | France Travail / votre employeur / votre fonds de formation | Selon le statut professionnel du particulier |
 | `{Statut}` | Demandeur d'emploi, salarié… | Personne → Statut professionnel |
 | `{Lien programme}` | Lien vers la fiche programme | à fournir (une adresse par formation) |
 | `{Lien catalogue}` | Catalogue du domaine qui correspond à l'entreprise | Paramètres (un lien par domaine, voir plus bas) |
@@ -527,6 +528,252 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 
 ---
 
+# Versions pour les particuliers (mails 6 à 14)
+
+Mêmes étapes que pour les entreprises, mais écrites pour une personne qui se forme elle-même : pas d'OPCO, pas d'« équipes ».
+
+`{Financeur}` vaut :
+- demandeur d'emploi : « France Travail » ;
+- salarié : « votre employeur » ;
+- indépendant, gérant, intérimaire, autre : « votre fonds de formation ».
+
+## INTER_MAIL_6_PART · RDV planifié (particulier)
+
+**Quand :** passage à « RDV planifié », si le contact est un particulier.
+**Objet :** Confirmation de notre rendez-vous : votre projet {Code formation}
+
+> Bonjour {Civilité} {Nom},
+>
+> Je vous confirme notre rendez-vous pour parler de votre projet de formation **{Formation}**. Vous recevez en parallèle l'invitation dans votre agenda.
+>
+> Pour que cet échange soit le plus utile possible, pouvez-vous réfléchir à ces quelques points ?
+> - Quel est votre objectif : évoluer dans votre poste, changer de métier, retrouver un emploi ?
+> - Quelles sont vos expériences dans ce domaine ?
+> - Quelle session vous conviendrait le mieux ?
+> - Avez-vous déjà parlé du financement avec {Financeur} ?
+>
+> À très bientôt,
+> {Conseiller}
+> {Tél. conseiller}
+
+## INTER_MAIL_7_PART · Qualifié (particulier)
+
+**Quand :** passage à « Qualifié », si le contact est un particulier.
+**Objet :** Votre session {Code formation} du {Date début} au {Date fin} à {Lieu}
+
+> Bonjour {Civilité} {Nom},
+>
+> Merci pour notre échange. Voici le récapitulatif de la session choisie :
+>
+> **Votre session**
+> - Formation : {Formation} ({Code formation})
+> - Dates : du {Date début} au {Date fin} ({Créneau})
+> - Lieu : {Lieu}
+>
+> **Les prochaines étapes**
+> - Je vous envoie le devis sous 48 heures.
+> - Vous le transmettez à {Financeur} pour la demande de financement : je vous aide si besoin.
+> - La session est confirmée 15 jours ouvrés avant son début.
+>
+> Les groupes étant limités à 12 personnes, je vous conseille de lancer la demande de financement rapidement.
+>
+> Bien cordialement,
+> {Conseiller}
+> {Tél. conseiller}
+
+## INTER_MAIL_8_PART · Devis envoyé (particulier)
+
+**Quand :** passage à « Devis envoyé », si le contact est un particulier.
+**Objet :** Votre devis n° {Réf. devis} : {Formation}
+
+> Bonjour {Civilité} {Nom},
+>
+> Comme convenu, vous trouverez ci-joint votre devis n° **{Réf. devis}**.
+>
+> **Récapitulatif**
+> - Formation : {Formation} ({Durée})
+> - Dates : du {Date début} au {Date fin} à {Lieu}
+> - Montant : {Montant} HT
+>
+> **Pour le financement**
+> Transmettez ce devis et le programme ({Lien programme}) à {Financeur}. La demande doit être acceptée **avant** le début de la formation.
+>
+> [si CPF] Si vous utilisez votre CPF, l'inscription se fait sur le site Mon Compte Formation : je vous indique la marche à suivre.
+>
+> Je reste à votre disposition pour toute question.
+>
+> Bien cordialement,
+> {Conseiller}
+> {Tél. conseiller}
+
+## INTER_MAIL_9_PART · Relance du devis (particulier)
+
+**Quand :** 5 jours ouvrés après le mail 8-PART, si l'opportunité est toujours en « Devis envoyé ».
+**Objet :** Votre devis n° {Réf. devis} : où en est votre demande de financement ?
+
+> Bonjour {Civilité} {Nom},
+>
+> Je reviens vers vous au sujet de votre devis n° {Réf. devis} pour la formation **{Formation}** (session du {Date début} à {Lieu}).
+>
+> Avez-vous pu le transmettre à {Financeur} ? Si vous avez besoin d'un document en plus, ou si les dates doivent changer, dites-le-moi : je vous envoie une nouvelle version rapidement.
+>
+> 👉 **Faire le point ensemble : {Lien RDV}**
+>
+> Bien cordialement,
+> {Conseiller}
+> {Tél. conseiller}
+
+## INTER_MAIL_10_DE · Financement en cours (demandeur d'emploi)
+
+**Quand :** passage à « Financement en cours », si le contact est un particulier demandeur d'emploi.
+**Objet :** Votre demande de financement France Travail : {Formation}
+
+> Bonjour {Civilité} {Nom},
+>
+> Pour votre demande de financement auprès de **France Travail**, voici les éléments à donner à votre conseiller :
+> - le devis n° {Réf. devis} ;
+> - le programme de la formation : {Lien programme} ;
+> - les dates : du {Date début} au {Date fin}.
+>
+> **Important** : la demande doit être validée par France Travail **avant** le premier jour de la formation. Pensez à prendre rendez-vous avec votre conseiller France Travail rapidement.
+>
+> Dès que vous avez une réponse, prévenez-moi : je m'occupe de la suite.
+>
+> Bien cordialement,
+> {Conseiller}
+> {Tél. conseiller}
+
+## INTER_MAIL_10_SAL · Financement en cours (salarié)
+
+**Quand :** passage à « Financement en cours », si le contact est un particulier salarié.
+**Objet :** La demande de financement à votre employeur : {Formation}
+
+> Bonjour {Civilité} {Nom},
+>
+> Pour faire votre demande de financement à votre employeur, voici ce qu'il faut transmettre à votre manager ou à votre service RH :
+> - le devis n° {Réf. devis} ;
+> - le programme de la formation : {Lien programme} ;
+> - les dates : du {Date début} au {Date fin}, pendant lesquelles vous serez absent(e) de votre poste.
+>
+> **Conseil** : votre entreprise peut demander une prise en charge à son OPCO. Plus la demande est faite tôt, plus elle a de chances d'aboutir.
+>
+> Si votre service RH a des questions, je peux l'appeler directement : il suffit de me donner ses coordonnées.
+>
+> Bien cordialement,
+> {Conseiller}
+> {Tél. conseiller}
+
+## INTER_MAIL_10_AUT · Financement en cours (autre situation)
+
+**Quand :** passage à « Financement en cours », si le contact est un particulier indépendant, gérant, intérimaire ou autre.
+**Objet :** Votre demande de financement : {Formation}
+
+> Bonjour {Civilité} {Nom},
+>
+> Pour votre demande de financement auprès de {Financeur}, voici les éléments dont vous aurez besoin :
+> - le devis n° {Réf. devis} ;
+> - le programme de la formation : {Lien programme} ;
+> - les dates : du {Date début} au {Date fin}.
+>
+> La demande doit être acceptée **avant** le début de la formation : mieux vaut la déposer dès maintenant.
+>
+> Si vous ne savez pas à quel organisme vous adresser, appelez-moi : nous trouverons ensemble.
+>
+> Bien cordialement,
+> {Conseiller}
+> {Tél. conseiller}
+
+## INTER_MAIL_11_PART · Gagné (particulier)
+
+**Quand :** passage à « Gagné », si le contact est un particulier.
+**Objet :** Votre inscription à {Formation} est enregistrée
+
+> Bonjour {Civilité} {Nom},
+>
+> Félicitations ! Votre inscription à la formation **{Formation}** est bien enregistrée.
+>
+> **Rappel de votre session**
+> - Dates : du {Date début} au {Date fin}
+> - Lieu : {Lieu}
+>
+> **La suite**
+> La session sera confirmée au plus tard 15 jours ouvrés avant son début. Vous recevrez alors votre convocation avec toutes les informations pratiques : adresse, horaires, formateur.
+>
+> D'ici là, n'hésitez pas à me contacter pour toute question.
+>
+> Bien cordialement,
+> {Conseiller}
+> {Tél. conseiller}
+
+## INTER_MAIL_12_PART · Convocation (particulier)
+
+**Quand :** passage à « Session confirmée », si le contact est un particulier.
+**Objet :** Votre convocation : {Formation} du {Date début} au {Date fin}
+
+> Bonjour {Civilité} {Nom},
+>
+> Nous avons le plaisir de vous confirmer la tenue de votre session de formation.
+>
+> **Informations pratiques**
+> - Formation : {Formation}
+> - Dates : du {Date début} au {Date fin} ({Créneau})
+> - Lieu : {Lieu}, {Salle}
+> - Formateur : {Formateur}
+>
+> **À prévoir**
+> - Une pièce d'identité le premier jour.
+> - De quoi prendre des notes.
+>
+> En cas d'empêchement, prévenez-moi au plus vite.
+>
+> Nous vous souhaitons une excellente formation !
+>
+> Bien cordialement,
+> {Conseiller}
+> {Tél. conseiller}
+
+## INTER_MAIL_13_PART · Fin de formation (particulier)
+
+**Quand :** passage à « Fin de formation », si le contact est un particulier.
+**Objet :** Votre avis sur la formation {Formation}
+
+> Bonjour {Civilité} {Nom},
+>
+> Votre formation **{Formation}** s'est terminée le {Date fin}. Bravo pour votre parcours !
+>
+> **Votre avis compte**
+> Pouvez-vous prendre 2 minutes pour répondre au questionnaire de satisfaction ? [lien à ajouter]
+>
+> **Et après ?**
+> Si vous souhaitez continuer à vous former, découvrez nos autres formations : {Lien catalogue}
+>
+> Je reste à votre disposition pour la suite de votre projet.
+>
+> Bien cordialement,
+> {Conseiller}
+> {Tél. conseiller}
+
+## INTER_MAIL_14_PART · Perdu (particulier)
+
+**Quand :** passage à « Perdu », si le contact est un particulier.
+**Objet :** Votre projet de formation : restons en contact
+
+> Bonjour {Civilité} {Nom},
+>
+> Je comprends que votre projet de formation **{Formation}** ne se fera pas pour le moment.
+>
+> Si votre situation évolue, de nouvelles sessions ont lieu tout au long de l'année à Paris et à Lyon, et je serai ravi de vous accompagner, y compris pour trouver un financement.
+>
+> Toutes nos formations : {Lien catalogue}
+>
+> Je vous souhaite une très belle continuation.
+>
+> Bien cordialement,
+> {Conseiller}
+> {Tél. conseiller}
+
+---
+
 ## Étapes sans mail
 
 | Étape | Pourquoi |
@@ -561,10 +808,6 @@ Il n'est **pas** dans les mails 1 et 3 : un premier mail doit avoir un seul obje
 ## Les lignes « [si CPF] »
 
 Elles n'apparaissent que si la formation est cochée « Éligible CPF » dans Twenty. Sinon, elles sont retirées du mail.
-
-## À noter
-
-Les mails 6 à 14 (RDV, devis, financement…) sont écrits pour les entreprises. Pour les particuliers, il faudra des versions adaptées (pas d'OPCO, financement France Travail, employeur ou CPF). Je peux les écrire ensuite.
 
 ## À compléter par vous
 

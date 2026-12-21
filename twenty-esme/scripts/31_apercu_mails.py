@@ -26,10 +26,10 @@ EXEMPLE = {
 
 # Exemple « particulier » pour les mails *_DE, *_SAL, *_AUT, *_PART
 PARTICULIERS = {
-    "DE": {"Civilité": "Monsieur", "Prénom": "Karim", "Nom": "Benali (TEST)", "Entreprise": "particulier, demandeur d'emploi"},
-    "SAL": {"Civilité": "Madame", "Prénom": "Julie", "Nom": "Martin (TEST)", "Entreprise": "particulier, salariée"},
-    "AUT": {"Civilité": "Monsieur", "Prénom": "Paul", "Nom": "Leroy (TEST)", "Entreprise": "particulier, indépendant"},
-    "PART": {"Civilité": "Monsieur", "Prénom": "Karim", "Nom": "Benali (TEST)", "Entreprise": "particulier, demandeur d'emploi"},
+    "DE": {"Civilité": "Monsieur", "Prénom": "Karim", "Nom": "Benali (TEST)", "Entreprise": "particulier, demandeur d'emploi", "Financeur": "France Travail"},
+    "SAL": {"Civilité": "Madame", "Prénom": "Julie", "Nom": "Martin (TEST)", "Entreprise": "particulier, salariée", "Financeur": "votre employeur"},
+    "AUT": {"Civilité": "Monsieur", "Prénom": "Paul", "Nom": "Leroy (TEST)", "Entreprise": "particulier, indépendant", "Financeur": "votre fonds de formation"},
+    "PART": {"Civilité": "Monsieur", "Prénom": "Karim", "Nom": "Benali (TEST)", "Entreprise": "particulier, demandeur d'emploi", "Financeur": "France Travail", "Montant": "3 600 €"},
 }
 ELIGIBLE_CPF = False  # HT 300 n'est pas éligible au CPF : les lignes [si CPF] sont retirées
 VALEURS = dict(EXEMPLE)
