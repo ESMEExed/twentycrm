@@ -82,6 +82,9 @@ def lire_mails():
     return mails
 
 CSS = """
+:root{color-scheme:light dark}
+nav{display:flex;flex-wrap:wrap;gap:6px;max-width:760px;margin:0 0 24px}
+nav a{font-size:13px;padding:6px 10px;border-radius:6px;background:#fff;border:1px solid #e5e7eb;color:#3730a3;text-decoration:none}
 body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f3f4f6;margin:0;padding:24px;color:#1f2937}
 h1{font-size:22px;margin:0 0 4px} .intro{color:#4b5563;margin:0 0 24px;max-width:760px}
 .mail{background:#fff;border:1px solid #e5e7eb;border-radius:10px;max-width:760px;margin:0 0 28px;overflow:hidden}
@@ -97,12 +100,13 @@ h1{font-size:22px;margin:0 0 4px} .intro{color:#4b5563;margin:0 0 24px;max-width
 
 def main():
     mails = lire_mails()
-    blocs = []
+    blocs, liens = [], []
     for code, etape, quand, objet, corps in mails:
         VALEURS.clear(); VALEURS.update(EXEMPLE)
         suffixe = code.rsplit("_", 1)[-1]
         VALEURS.update(PARTICULIERS.get(suffixe, {}))
-        blocs.append(f"""<div class="mail">
+        liens.append(f'<a href="#{code}">{html.escape(code.replace("INTER_MAIL_", "Mail ").replace("_", "-"))}</a>')
+        blocs.append(f"""<div class="mail" id="{code}">
 <div class="bandeau"><b>{html.escape(code)}</b> · étape « {html.escape(etape)} » · {html.escape(quand)}</div>
 <div class="entete">
 <div><span class="lbl">De :</span> {html.escape(EXEMPLE['Conseiller'])} (boîte du conseiller)<span class="brouillon">Envoi automatique</span></div>
@@ -113,9 +117,11 @@ def main():
 </div>""")
     page = f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Aperçu des mails – Pipeline Inter</title>
+<meta name="claude:search" content="Aperçu des mails automatiques du pipeline Inter d'un centre de formation, présentés comme dans une boîte de réception. Chaque mail montre son étape, son objet et son texte rempli avec un exemple fictif. Versions pour les entreprises et pour les particuliers.">
 <style>{CSS}</style></head><body>
 <h1>Aperçu des mails – Pipeline Inter</h1>
 <p class="intro">Exemple fictif : Madame Alice Durand (TEST), responsable maintenance, entreprise TEST Formulaire SARL, 3 participants à la formation HT 300, session à Paris du 14 au 17 décembre 2027. Les textes entre crochets [ ] sont des informations encore vides dans la fiche. Aucun mail n'a été envoyé.</p>
+<nav>{''.join(liens)}</nav>
 {''.join(blocs)}
 </body></html>"""
     OUT.write_text(page, encoding="utf-8")
