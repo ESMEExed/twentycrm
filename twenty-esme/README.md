@@ -205,3 +205,13 @@ Ce workflow de Twenty crée une entreprise à partir du domaine du mail (ex. « 
 le contact. La fonction `personne-entreprise-protegee` remet l'entreprise d'origine quand le contact en
 avait déjà une : il reste donc dans la bonne entreprise. L'entreprise créée par le workflow, elle, reste
 dans la liste (rien n'est supprimé automatiquement).
+
+## Nom automatique des opportunités
+Le nom d'une opportunité se calcule tout seul : **code(s) formation – entreprise – participants – montant**,
+par exemple « HT 300 + IA 300 – Thales – 8 participants – 12 000 € ».
+- Codes : ceux des **lignes de formation** (plusieurs si plusieurs lignes), sinon la formation de
+  l'opportunité ; « Sur-mesure » pour une demande sur mesure.
+- Participants : total des lignes de formation (recopié dans « Participants prévus »), sinon ce champ.
+- Recalculé à chaque changement de formation, d'entreprise, de participants, de montant ou de ligne.
+- Les opportunités de test gardent « TEST – » au début. Un nom saisi à la main est remplacé au prochain changement.
+- Les lignes de formation sont nommées aussi : « HT 300 – 4 participants ».

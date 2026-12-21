@@ -65,3 +65,13 @@ export const COMPLETER_ENTREPRISE = {
 
 // Diagnostic du formulaire : dernières demandes reçues par le serveur
 export const LF_FORMULAIRE_TRACE = '24ff388e-b2f8-43a0-966f-8980475dd3ff';
+
+// Nom automatique des opportunités : code(s) formation – entreprise – participants – montant
+export const NOM_AFFAIRE = {
+  lfAffaireCreee: 'd262f1fd-b6af-4e9b-977a-6926f1291eb9',
+  lfAffaireModifiee: 'a59b366b-cf04-4a25-bdd6-0f074f5a575a',
+  lfLigneCreee: 'b2c2ede1-bab8-41ec-8369-69bf4de43600',
+  lfLigneModifiee: 'ed53fe54-22ac-41fa-9073-5e15db1d9dc1',
+  lfLigneSupprimee: '5cf2a430-e48c-4bbb-831f-be420fd786a0',
+  lfRoute: '3bb67cf6-f4ac-4dc6-bd9c-d69f700d527c',
+};

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { donneesEntreprise, donneesPersonne, estDonneeTest } from 'src/lib/contact';
 import { completerDepuisFiche } from 'src/lib/enrichissement';
+import { construireNom, formaterEuros } from 'src/lib/nom-affaire';
 import {
   estANePasProspecter,
   fichesDepuisRecherche,
@@ -162,5 +163,17 @@ describe('Remplissage d’une fiche Entreprise existante', () => {
   it('ne change rien sur une fiche complète', () => {
     const complete = { name: 'X', siret: '73282932000074', secteur: 's', effectifInsee: 'e', anneeEffectif: 2023, tailleFinancement: 'PLUS_300', opco: 'AKTO', address: { addressCity: 'PARIS' }, ville: 'PARIS', region: 'IDF' };
     expect(completerDepuisFiche(complete, fiche)).toEqual({});
+  });
+});
+
+describe('Nom automatique d’une opportunité', () => {
+  it('codes + entreprise + participants + montant', () => {
+    expect(construireNom({ codes: ['HT 300', 'IA 300', 'HT 300'], entreprise: 'Thales', participants: 8, amountMicros: 12_000_000_000 })).toBe(
+      'HT 300 + IA 300 – Thales – 8 participants – 12\u202f000 €',
+    );
+  });
+  it('omet ce qui est inconnu', () => {
+    expect(construireNom({ codes: [''], entreprise: 'ESME', participants: 1, amountMicros: null })).toBe('ESME – 1 participant');
+    expect(formaterEuros(0)).toBeNull();
   });
 });
