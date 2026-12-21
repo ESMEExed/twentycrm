@@ -146,7 +146,9 @@ export const ficheDepuisApi = (ul: Record<string, any>, etab: Etab | null): Fich
   const nafCode = e.activite_principale || ul.activite_principale || null;
   const trancheCode = ul.tranche_effectif_salarie ?? null;
   const annee = Number(ul.annee_tranche_effectif_salarie);
-  const { opco, idcc } = opcoDepuisIdcc(e.liste_idcc);
+  // Convention collective : celle de l'établissement, sinon celle du siège, sinon celles de l'entreprise.
+  const listeIdcc = [e.liste_idcc, ul.siege?.liste_idcc, ul.complements?.liste_idcc].find((l) => Array.isArray(l) && l.length) ?? [];
+  const { opco, idcc } = opcoDepuisIdcc(listeIdcc);
   return {
     siret: String(e.siret ?? ''),
     siren: String(ul.siren ?? ''),
@@ -194,7 +196,7 @@ export const fichesDepuisRecherche = (reponse: any, siretCherche?: string): Fich
 export type Recherche = { siret?: string; nom?: string; ville?: string };
 
 export const urlRecherche = (r: Recherche): string => {
-  const p = new URLSearchParams({ per_page: '10', page: '1', minimal: 'true', include: 'siege,matching_etablissements' });
+  const p = new URLSearchParams({ per_page: '10', page: '1', minimal: 'true', include: 'siege,matching_etablissements,complements' });
   const siret = nettoyerSiret(r.siret);
   if (siret) {
     p.set('q', siret);

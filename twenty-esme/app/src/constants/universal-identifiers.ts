@@ -53,3 +53,12 @@ export const FORMULAIRE_CONTACT = {
 // Garde : un contact déjà rattaché à une entreprise n'est pas déplacé par le workflow
 // d'exemple « Create company when adding a new person » (laissé actif à la demande d'ESME).
 export const LF_PERSONNE_ENTREPRISE_PROTEGEE = '74cdb1e6-e769-4351-8c3d-c648191fa82c';
+
+// Remplissage automatique d'une entreprise à partir de son SIRET
+export const COMPLETER_ENTREPRISE = {
+  lfCreee: '7dbb5a11-a8e6-456f-b2e8-595a5ee6f9ff',
+  lfSiretModifie: '200b0b4e-ea8a-45cd-a8ac-c0be3f8d8d8d',
+  lfRoute: 'd546d087-448c-41b1-85e0-5800a4adb558',
+  front: '22a3e99d-ec74-423d-a11e-a938e3f2195d',
+  cmd: 'd6e94a0f-5793-4386-939d-49d291fbc11e',
+};

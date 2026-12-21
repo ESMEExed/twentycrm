@@ -38,7 +38,9 @@ Secrets : uniquement dans `.env` (ignoré par Git) ou en secret réseau de la se
 | `scripts/14_import_sessions_inter.py` | Sessions inter de `config/sessions_inter_2027.csv` (nom « du … au … ») | Oui, rapprochement par nom, renomme l'ancien format |
 | `scripts/15_modele_formulaires.py` | Champs et objets des formulaires (ligne de formation, candidature…) | Oui, ne supprime rien |
 | `scripts/16_vue_sessions.py` | Liste Sessions : dates de début et de fin en premier | Oui (affichage) |
+| `scripts/17_table_idcc_opco.py` | Table officielle IDCC → OPCO (France compétences, data.gouv.fr) pour l'application | Non (écrit `app/src/data/idcc-opco.ts`) |
 | `scripts/18_fiche_entreprise.py` | Fiche, liste et formulaire « + Nouveau » Entreprise : seulement les champs demandés | Oui (affichage, masque sans supprimer) |
+| `scripts/19_completer_entreprises.py` | Complète les entreprises qui ont un SIRET (champs vides seulement) | Oui |
 | `scripts/20_pipelines.py` | Champs d'étape, vues Kanban, menu, à partir de `config/pipelines.json` | Oui, crée ce qui manque |
 | `scripts/30_parametres.py` | Crée les paramètres manquants (délais, seuils, fermetures, mode test) sans écraser les réglages | Oui |
 | `scripts/gen_constantes_app.py` | Recopie `config/pipelines.json` dans l'application (à lancer avant `twenty app apply`) | Non |
@@ -173,8 +175,19 @@ puis `python scripts/14_import_sessions_inter.py` (seules les nouvelles sessions
   raison sociale, le secteur « code NAF – libellé », l'effectif INSEE et son année, la taille pour le
   financement et l'adresse. Tout reste modifiable. Si le SIRET est déjà dans le CRM, les contacts sont
   ajoutés à la fiche existante. Les entreprises de la liste « Ne pas prospecter » sont marquées.
-- **OPCO** : « À vérifier » tant que la table officielle IDCC → OPCO n'est pas intégrée
-  (`app/src/data/idcc-opco.ts`) ; le formulaire rappelle le site quel-est-mon-opco.francecompetences.fr.
+- **Recherche en direct** : dès 3 lettres du nom, les établissements et leurs SIRET s'affichent ;
+  un SIRET complet (14 chiffres) affiche directement l'entreprise.
+- **OPCO automatique** : déduit de la convention collective (IDCC) de l'établissement (sinon du
+  siège, sinon de l'entreprise) avec la table officielle de France compétences
+  (`app/src/data/idcc-opco.ts`, 1 115 conventions, régénérée par `scripts/17_table_idcc_opco.py`).
+  « À vérifier » si pas de convention, convention à deux OPCO, ou plusieurs OPCO possibles.
+
+### Remplissage automatique dans Twenty, sans le formulaire
+- Une entreprise **créée avec un SIRET** (bouton « + Nouveau », import) ou dont on **saisit le SIRET**
+  se complète seule : secteur, effectif et année, taille, OPCO, adresse, ville, région.
+  Seuls les champs vides (ou « À vérifier ») sont remplis.
+- Bouton **« Compléter depuis le SIRET »** sur une fiche ou une sélection d'entreprises.
+- `scripts/19_completer_entreprises.py` : rattrapage de toutes les entreprises qui ont un SIRET.
 - **Contact** : civilité, nom, prénom, poste obligatoires, au moins un téléphone ou un mail.
   **Particulier** : mail, téléphone, statut et métier obligatoires, champs selon le statut.
 - **Doublons** : un mail déjà connu bloque (lien vers la fiche existante) ; un téléphone déjà connu

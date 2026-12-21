@@ -3,7 +3,7 @@
 // - Depuis la liste Entreprises : nouvelle entreprise (SIRET) et ses contacts en une fois.
 // - Depuis la liste Personnes ou Cmd+K : contact d'entreprise ou particulier.
 // Les contrôles sont ceux du serveur (src/lib/regles.ts) ; l'enregistrement passe par /formulaires/contact.
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent } from 'twenty-sdk/define';
 import {
@@ -224,16 +224,19 @@ const NouveauContact = () => {
   }, [entrepriseFixeId]);
 
   // ------------------------------------------------------------ Recherche d'entreprise
+  // Chaque recherche porte un numéro : seule la réponse de la dernière recherche est affichée.
+  const numeroRecherche = useRef(0);
   const lancerRecherche = async (parSiret: boolean) => {
     if (parSiret) {
       const err = messageSiret(siret);
       if (err) return setErreursEntreprise({ siret: err });
     }
+    const n = ++numeroRecherche.current;
     setErreursEntreprise({});
     setRecherche({ enCours: true });
-    setResultats([]);
     try {
       const r = await client().post<any>('/s/formulaires/entreprise', parSiret ? { siret } : { nom: nomRecherche, ville: villeRecherche });
+      if (n !== numeroRecherche.current) return;
       if (!r?.ok) return setRecherche({ enCours: false, message: r?.message ?? 'Recherche impossible.', erreur: true });
       const fiches: Fiche[] = r.fiches ?? [];
       if (parSiret && r.existante) {
@@ -247,9 +250,31 @@ const NouveauContact = () => {
       setResultats(fiches);
       setRecherche({ enCours: false, message: r.message || undefined });
     } catch {
-      setRecherche({ enCours: false, message: 'Le service de recherche ne répond pas : saisissez l’entreprise à la main.', erreur: true });
+      if (n === numeroRecherche.current) {
+        setRecherche({ enCours: false, message: 'Le service de recherche ne répond pas : saisissez l’entreprise à la main.', erreur: true });
+      }
     }
   };
+
+  // Recherche en direct : SIRET complet (14 chiffres) → l'entreprise ; nom (3 lettres et plus) → la liste.
+  useEffect(() => {
+    if (saisieManuelle || entreprise) return;
+    if (nettoyerSiret(siret).length !== 14) return;
+    const t = setTimeout(() => lancerRecherche(true), 300);
+    return () => clearTimeout(t);
+  }, [siret]);
+
+  useEffect(() => {
+    if (saisieManuelle || entreprise) return;
+    if (nomRecherche.trim().length < 3) {
+      numeroRecherche.current++;
+      setResultats([]);
+      setRecherche({ enCours: false });
+      return;
+    }
+    const t = setTimeout(() => lancerRecherche(false), 500);
+    return () => clearTimeout(t);
+  }, [nomRecherche, villeRecherche]);
 
   const choisir = (f: Fiche) => {
     setResultats([]);
@@ -458,16 +483,15 @@ const NouveauContact = () => {
                 Rechercher par SIRET
               </MainButton>
             </div>
-            <Text color="tertiary">Pas de SIRET sous la main ? Cherchez par nom et ville (ou code postal) :</Text>
+            <Text color="tertiary">
+              Ou tapez le nom : les établissements et leurs SIRET s’affichent au fur et à mesure (ajoutez la ville ou le code postal pour affiner).
+            </Text>
             <Ligne>
               <Champ label="Nom de l’entreprise" value={nomRecherche} onChange={setNomRecherche} />
               <Champ label="Ville ou code postal" value={villeRecherche} onChange={setVilleRecherche} />
             </Ligne>
             <div style={{ display: 'flex', gap: theme.spacing['2'], flexWrap: 'wrap' }}>
-              <LightButton onClick={() => lancerRecherche(false)} disabled={recherche.enCours}>
-                Rechercher par nom
-              </LightButton>
-              <LightButton onClick={() => { setSaisieManuelle(true); setEntreprise({ raisonSociale: '', siret: nettoyerSiret(siret), opco: 'A_VERIFIER', tailleFinancement: 'A_VERIFIER' }); }}>
+ <LightButton onClick={() => { setSaisieManuelle(true); setEntreprise({ raisonSociale: '', siret: nettoyerSiret(siret), opco: 'A_VERIFIER', tailleFinancement: 'A_VERIFIER' }); }}>
                 Saisir à la main
               </LightButton>
             </div>
@@ -475,7 +499,7 @@ const NouveauContact = () => {
             {recherche.message ? <Callout status={recherche.erreur ? 'error' : 'neutral'} title={recherche.message} /> : null}
             {resultats.map((f) => (
               <LightButton key={f.siret} onClick={() => choisir(f)}>
-                {`${f.raisonSociale}${f.estSiege ? ' (siège)' : ''} – ${f.adresse?.codePostal ?? ''} ${f.adresse?.ville ?? ''} – SIRET ${f.siret}${f.existante ? ' – déjà dans le CRM' : ''}${f.ferme ? ' – fermé' : ''}`}
+                {`${f.raisonSociale}${f.estSiege ? ' (siège)' : ''} – ${f.adresse?.codePostal ?? ''} ${f.adresse?.ville ?? ''} – SIRET ${f.siret} – ${f.effectifInsee}${f.existante ? ' – déjà dans le CRM' : ''}${f.ferme ? ' – fermé' : ''}`}
               </LightButton>
             ))}
           </>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { donneesEntreprise, donneesPersonne, estDonneeTest } from 'src/lib/contact';
+import { completerDepuisFiche } from 'src/lib/enrichissement';
 import {
   estANePasProspecter,
   fichesDepuisRecherche,
@@ -47,7 +48,8 @@ describe('Secteur, OPCO, ne pas prospecter', () => {
   });
   it('met l’OPCO « À vérifier » sans table ou sans IDCC', () => {
     expect(opcoDepuisIdcc([]).opco).toBe('A_VERIFIER');
-    expect(opcoDepuisIdcc(['1486']).idcc).toEqual(['1486']);
+    expect(opcoDepuisIdcc(['1486'])).toEqual({ opco: 'ATLAS', idcc: ['1486'] });
+    expect(opcoDepuisIdcc(['1486', '3248']).opco).toBe('A_VERIFIER'); // deux OPCO différents
   });
   it('reconnaît les entreprises de la liste', () => {
     expect(estANePasProspecter('THALES SIX GTS FRANCE')).toBe(true);
@@ -82,6 +84,7 @@ describe('Réponse de l’API Recherche d’entreprises', () => {
     expect(f.tailleFinancement).toBe('DE_50_A_299');
     expect(f.adresse).toEqual({ rue: '10 RUE DE LA PAIX', codePostal: '75002', ville: 'PARIS' });
     expect(f.region).toBe('IDF');
+    expect(f.opco).toBe('ATLAS');
   });
   it('sépare la rue du code postal', () => {
     expect(rueDepuis('5 AV X 69003 LYON', '69003', 'LYON')).toBe('5 AV X');
@@ -135,5 +138,29 @@ describe('Fiches écrites dans Twenty', () => {
   it('marque une entreprise de la liste « Ne pas prospecter »', () => {
     expect(donneesEntreprise({ raisonSociale: 'ENEDIS', siret: '44460844213631' }).nePasProspecter).toBe(true);
     expect(estDonneeTest('Société TEST')).toBe(true);
+  });
+});
+
+describe('Remplissage d’une fiche Entreprise existante', () => {
+  const fiche = fichesDepuisRecherche(
+    {
+      results: [
+        {
+          siren: '732829320', nom_raison_sociale: 'TEST INDUSTRIE', activite_principale: '62.01Z', tranche_effectif_salarie: '21', annee_tranche_effectif_salarie: '2023',
+          siege: { siret: '73282932000074', adresse: '10 RUE DE LA PAIX 75002 PARIS', code_postal: '75002', libelle_commune: 'PARIS', region: '11', liste_idcc: ['1486'] },
+        },
+      ],
+    },
+    '73282932000074',
+  )[0];
+  it('remplit seulement les champs vides', () => {
+    const maj = completerDepuisFiche({ name: 'Ma société', siret: '732 829 320 00074', opco: 'A_VERIFIER', secteur: 'Déjà saisi', address: {} }, fiche);
+    expect(maj).toMatchObject({ siret: '73282932000074', opco: 'ATLAS', tailleFinancement: 'DE_50_A_299', effectifInsee: '50 à 99 salariés', ville: 'PARIS' });
+    expect(maj.secteur).toBeUndefined();
+    expect(maj.name).toBeUndefined();
+  });
+  it('ne change rien sur une fiche complète', () => {
+    const complete = { name: 'X', siret: '73282932000074', secteur: 's', effectifInsee: 'e', anneeEffectif: 2023, tailleFinancement: 'PLUS_300', opco: 'AKTO', address: { addressCity: 'PARIS' }, ville: 'PARIS', region: 'IDF' };
+    expect(completerDepuisFiche(complete, fiche)).toEqual({});
   });
 });
