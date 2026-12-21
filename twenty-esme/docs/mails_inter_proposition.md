@@ -59,7 +59,8 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 | `{Lien catalogue}` | Catalogue du domaine qui correspond à l'entreprise | Paramètres (un lien par domaine, voir plus bas) |
 | `{Lien RDV}` | Page de prise de RDV du conseiller (téléphone ou visio) | Fiche conseiller → Lien Bookings |
 | `{Lien simulateur}` | Simulateur de plan de développement des compétences | Paramètres → LIEN_SIMULATEUR_PDC |
-| `{Conseiller}` | Prénom Nom du conseiller | Opportunité → Porteur |
+| `{Conseiller}` | Prénom Nom du conseiller ou de la conseillère | Opportunité → Porteur |
+| `{Fonction}` / `{fonction}` | « Conseillère formation » ou « Conseiller formation » (avec ou sans majuscule) | Fiche conseiller → Fonction (à remplir pour chacun) |
 | `{Tél. conseiller}` | Téléphone du conseiller | Fiche conseiller |
 
 ---
@@ -71,7 +72,7 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 
 > Bonjour {Civilité} {Nom},
 >
-> Merci pour votre intérêt pour la formation **{Formation}** ({Code formation}). Je suis {Conseiller}, conseiller formation chez ESME Executive Education, et je serai votre interlocuteur tout au long de votre projet.
+> Merci pour votre intérêt pour la formation **{Formation}** ({Code formation}). Je suis {Conseiller}, {fonction} chez ESME Executive Education, et je serai votre interlocuteur tout au long de votre projet.
 >
 > **La formation en bref**
 > - Durée : {Durée}
@@ -95,7 +96,7 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 >
 > Bien cordialement,
 > {Conseiller}
-> Conseiller formation, ESME Executive Education
+> {Fonction}, ESME Executive Education
 > {Tél. conseiller}
 
 ## INTER_MAIL_2 · Relance lead entrant
@@ -107,7 +108,7 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 >
 > Je reviens vers vous suite à votre demande concernant la formation **{Formation}**.
 >
-> Avez-vous pu consulter le programme ? Je serais ravi d'en parler avec vous, notamment pour :
+> Avez-vous pu consulter le programme ? Nous pouvons en parler ensemble, notamment pour :
 > - vérifier que le contenu correspond à votre besoin ;
 > - choisir la session la plus adaptée ;
 > - préparer la demande de prise en charge par votre OPCO.
@@ -131,7 +132,7 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 
 > Bonjour {Civilité} {Nom},
 >
-> Merci pour votre intérêt pour la formation **{Formation}** ({Code formation}). Je suis {Conseiller}, conseiller formation chez ESME Executive Education, et je vous accompagne dans votre projet.
+> Merci pour votre intérêt pour la formation **{Formation}** ({Code formation}). Je suis {Conseiller}, {fonction} chez ESME Executive Education, et je vous accompagne dans votre projet.
 >
 > **La formation en bref**
 > - Durée : {Durée}
@@ -157,7 +158,7 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 >
 > Bien cordialement,
 > {Conseiller}
-> Conseiller formation, ESME Executive Education
+> {Fonction}, ESME Executive Education
 > {Tél. conseiller}
 
 ## INTER_MAIL_1_SAL · Lead entrant particulier, salarié
@@ -167,7 +168,7 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 
 > Bonjour {Civilité} {Nom},
 >
-> Merci pour votre intérêt pour la formation **{Formation}** ({Code formation}). Je suis {Conseiller}, conseiller formation chez ESME Executive Education, et je vous accompagne dans votre projet.
+> Merci pour votre intérêt pour la formation **{Formation}** ({Code formation}). Je suis {Conseiller}, {fonction} chez ESME Executive Education, et je vous accompagne dans votre projet.
 >
 > **La formation en bref**
 > - Durée : {Durée}
@@ -194,7 +195,7 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 >
 > Bien cordialement,
 > {Conseiller}
-> Conseiller formation, ESME Executive Education
+> {Fonction}, ESME Executive Education
 > {Tél. conseiller}
 
 ## INTER_MAIL_1_AUT · Lead entrant particulier, autre situation
@@ -204,7 +205,7 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 
 > Bonjour {Civilité} {Nom},
 >
-> Merci pour votre intérêt pour la formation **{Formation}** ({Code formation}). Je suis {Conseiller}, conseiller formation chez ESME Executive Education, et je vous accompagne dans votre projet.
+> Merci pour votre intérêt pour la formation **{Formation}** ({Code formation}). Je suis {Conseiller}, {fonction} chez ESME Executive Education, et je vous accompagne dans votre projet.
 >
 > **La formation en bref**
 > - Durée : {Durée}
@@ -228,7 +229,7 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 >
 > Bien cordialement,
 > {Conseiller}
-> Conseiller formation, ESME Executive Education
+> {Fonction}, ESME Executive Education
 > {Tél. conseiller}
 
 ## INTER_MAIL_2_PART · Relance lead entrant particulier
@@ -279,7 +280,7 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 >
 > Bien cordialement,
 > {Conseiller}
-> Conseiller formation, ESME Executive Education
+> {Fonction}, ESME Executive Education
 > {Tél. conseiller}
 >
 > Vous recevez ce message car votre fonction est en lien avec ce sujet. Si vous ne souhaitez plus recevoir nos messages, répondez simplement « STOP ».
@@ -497,7 +498,7 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 > Pouvez-vous prendre 2 minutes pour répondre au questionnaire de satisfaction ? [lien à ajouter]
 >
 > **Et après ?**
-> Si d'autres collaborateurs sont intéressés, ou si vous souhaitez une session dédiée à vos équipes dans vos locaux, je serai ravi d'en parler avec vous.
+> Si d'autres collaborateurs sont intéressés, ou si vous souhaitez une session dédiée à vos équipes dans vos locaux, parlons-en avec plaisir.
 >
 > Pour préparer vos prochaines formations, notre simulateur de plan de développement des compétences vous aide à estimer vos besoins et leur financement : {Lien simulateur}
 >
@@ -762,7 +763,7 @@ Mêmes étapes que pour les entreprises, mais écrites pour une personne qui se 
 >
 > Je comprends que votre projet de formation **{Formation}** ne se fera pas pour le moment.
 >
-> Si votre situation évolue, de nouvelles sessions ont lieu tout au long de l'année à Paris et à Lyon, et je serai ravi de vous accompagner, y compris pour trouver un financement.
+> Si votre situation évolue, de nouvelles sessions ont lieu tout au long de l'année à Paris et à Lyon, et je vous accompagnerai avec plaisir, y compris pour trouver un financement.
 >
 > Toutes nos formations : {Lien catalogue}
 >

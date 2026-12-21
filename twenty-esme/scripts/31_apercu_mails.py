@@ -16,7 +16,7 @@ EXEMPLE = {
     "Date début": "mardi 14 décembre 2027", "Date fin": "vendredi 17 décembre 2027",
     "Lieu": "Paris", "Salle": "[salle à préciser]", "Créneau": "journée",
     "Formateur": "[formateur à préciser]", "Nb participants": "3", "Montant": "10 800 €",
-    "Réf. devis": "DEV-TEST-0001", "Conseiller": "Yousra Ouaaddi",
+    "Réf. devis": "DEV-TEST-0001", "Conseiller": "Camille Bernard (TEST)", "Fonction": "Conseillère formation", "fonction": "conseillère formation",
     "Tél. conseiller": "[téléphone du conseiller]", "Poste": "Responsable maintenance",
     "Secteur": "Production d'électricité",
     "Prochaines sessions": "- Paris : du 31 mai au 3 juin 2027 (12 places)\n- Lyon : du 30 novembre au 3 décembre 2027 (12 places)\n- Paris : du 14 au 17 décembre 2027 (12 places)",
@@ -109,7 +109,7 @@ def main():
         blocs.append(f"""<div class="mail" id="{code}">
 <div class="bandeau"><b>{html.escape(code)}</b> · étape « {html.escape(etape)} » · {html.escape(quand)}</div>
 <div class="entete">
-<div><span class="lbl">De :</span> {html.escape(EXEMPLE['Conseiller'])} (boîte du conseiller)<span class="brouillon">Envoi automatique</span></div>
+<div><span class="lbl">De :</span> {html.escape(EXEMPLE['Conseiller'])} (sa boîte mail)<span class="brouillon">Envoi automatique</span></div>
 <div><span class="lbl">À :</span> {html.escape(EXEMPLE['Prénom'])} {html.escape(EXEMPLE['Nom'])} · {html.escape(EXEMPLE['Entreprise'])}</div>
 <div class="objet">{md_inline(remplir(objet))}</div>
 </div>
