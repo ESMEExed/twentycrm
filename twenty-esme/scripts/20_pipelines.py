@@ -22,7 +22,8 @@ CONFIG = json.loads((ROOT / "config" / "pipelines.json").read_text(encoding="utf
 COLOR = {"PROSPECTION": "sky", "PROPOSITION": "purple", "GAGNE": "green", "EN_FORMATION": "turquoise",
          "TERMINE": "blue", "FACTURE": "gray", "PERDU": "red"}
 CARD_FIELDS = ["name", "amount", "company", "pointOfContact", "owner", "closeDate", "formation", "financement"]
-NEW_OBJECTS = ["formation", "sessionFormation", "participation", "offreEmploi", "conseiller", "parametre"]
+NEW_OBJECTS = ["formation", "sessionFormation", "participation", "offreEmploi", "conseiller", "parametre",
+               "ligneFormation", "candidature"]
 
 
 def gql(tw: Twenty, q: str, v: dict | None = None) -> dict:

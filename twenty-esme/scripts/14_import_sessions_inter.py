@@ -15,9 +15,20 @@ CSV = Path(__file__).resolve().parent.parent / "config" / "sessions_inter_2027.c
 CRENEAU = {"MATIN": " (matin)", "APRES_MIDI": " (après-midi)", "JOURNEE": ""}
 
 
+def fr(iso: str, annee: bool = True) -> str:
+    return f"{iso[8:]}/{iso[5:7]}" + (f"/{iso[:4]}" if annee else "")
+
+
 def nom(r: dict) -> str:
-    j = r["debut"]
-    return f"{r['code']} – {r['ville']} – {j[8:]}/{j[5:7]}/{j[:4]}{CRENEAU[r['creneau']]}"
+    """« HT 300 – Paris – du 31/05 au 03/06/2027 » ou « IA 300 – Lyon – le 07/01/2027 (matin) »."""
+    d, f = r["debut"], r["fin"]
+    dates = f"le {fr(d)}" if d == f else f"du {fr(d, d[:4] != f[:4])} au {fr(f)}"
+    return f"{r['code']} – {r['ville']} – {dates}{CRENEAU[r['creneau']]}"
+
+
+def ancien_nom(r: dict) -> str:
+    """Format de la première importation (date de début seule), pour renommer sans doublon."""
+    return f"{r['code']} – {r['ville']} – {fr(r['debut'])}{CRENEAU[r['creneau']]}"
 
 
 def main() -> int:
@@ -26,8 +37,8 @@ def main() -> int:
     a = ap.parse_args()
     tw = Twenty()
     formations = {f["code"]: f["id"] for f in tw.list_records("formations")}
-    existantes = {s["name"] for s in tw.list_records("sessionsFormation")}
-    crees = ignorees = deja = 0
+    existantes = {s["name"]: s["id"] for s in tw.list_records("sessionsFormation")}
+    crees = ignorees = deja = renommees = 0
     with open(CSV, encoding="utf-8") as fh:
         for r in csv.DictReader(fh, delimiter=";"):
             n = nom(r)
@@ -37,6 +48,11 @@ def main() -> int:
                 continue
             if n in existantes:
                 deja += 1
+                continue
+            if ancien_nom(r) in existantes:
+                if not a.dry_run:
+                    tw.patch(f"/rest/sessionsFormation/{existantes[ancien_nom(r)]}", {"name": n})
+                renommees += 1
                 continue
             etat = r["etat"] + (f" — dates : {r['note_dates']}" if r["note_dates"] else "")
             if not a.dry_run:
@@ -54,7 +70,7 @@ def main() -> int:
                     "statut": "PLANIFIEE",
                 })
             crees += 1
-    print(f"{crees} session(s) {'à créer' if a.dry_run else 'créée(s)'}, {deja} déjà présente(s), {ignorees} ignorée(s).")
+    print(f"{crees} session(s) {'à créer' if a.dry_run else 'créée(s)'}, {renommees} renommée(s), {deja} déjà présente(s), {ignorees} ignorée(s).")
     return 0
 
 

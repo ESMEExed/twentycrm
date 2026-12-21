@@ -133,3 +133,64 @@ class Metadata:
                     self.objects[obj_name]["fields"].append(v)
                     return
         self.refresh()
+
+    # -- listes et propriétés ---------------------------------------------------
+    def ensure_options(self, obj_name, field_name, wanted, labels=None) -> None:
+        """Ajoute les options manquantes (et renomme les libellés demandés) sans en retirer.
+
+        wanted : [(VALEUR, 'Libellé'), ...] dans l'ordre d'affichage souhaité ;
+        les options existantes absentes de `wanted` sont conservées à la fin.
+        """
+        f = self.field(obj_name, field_name)
+        if not f:
+            raise TwentyError(f"Champ introuvable : {obj_name}.{field_name}")
+        actuelles = {o["value"]: o for o in f.get("options") or []}
+        nouvelles, pos = [], 0
+        changement = False
+        for valeur, libelle in wanted:
+            o = dict(actuelles.get(valeur) or {"value": valeur, "color": COLORS[pos % len(COLORS)]})
+            if o.get("label") != libelle:
+                changement = True
+            if valeur not in actuelles:
+                self.log.append(f"+ option {obj_name}.{field_name} = {valeur}")
+            o.update(label=libelle, position=pos)
+            nouvelles.append(o)
+            pos += 1
+        for valeur, o in actuelles.items():
+            if valeur not in dict(wanted):
+                nouvelles.append({**o, "position": pos})
+                pos += 1
+        ordre = [o["value"] for o in sorted(actuelles.values(), key=lambda o: o.get("position", 0))]
+        if not changement and ordre == [o["value"] for o in nouvelles]:
+            self.log.append(f"= options {obj_name}.{field_name} à jour")
+            return
+        self.log.append(f"~ options {obj_name}.{field_name}")
+        if not self.dry:
+            self.tw.patch(f"/rest/metadata/fields/{f['id']}", {"options": nouvelles})
+            self.refresh()
+
+    def ensure_field_props(self, obj_name, field_name, **props) -> None:
+        """Met à jour des propriétés (label, isActive, isUnique, description…) si elles diffèrent."""
+        f = self.field(obj_name, field_name)
+        if not f:
+            raise TwentyError(f"Champ introuvable : {obj_name}.{field_name}")
+        diff = {k: v for k, v in props.items() if f.get(k) != v}
+        if not diff:
+            self.log.append(f"= {obj_name}.{field_name} à jour")
+            return
+        self.log.append(f"~ {obj_name}.{field_name} {diff}")
+        if not self.dry:
+            self.tw.patch(f"/rest/metadata/fields/{f['id']}", diff)
+            self.refresh()
+
+    def ensure_object_labels(self, obj_name, label_s, label_p, description=None) -> None:
+        o = self.obj(obj_name)
+        diff = {k: v for k, v in {"labelSingular": label_s, "labelPlural": label_p, "description": description}.items()
+                if v is not None and o.get(k) != v}
+        if not diff:
+            self.log.append(f"= libellés {obj_name} à jour")
+            return
+        self.log.append(f"~ libellés {obj_name} {diff}")
+        if not self.dry:
+            self.tw.patch(f"/rest/metadata/objects/{o['id']}", diff)
+            self.refresh()
