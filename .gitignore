@@ -1,0 +1,9 @@
+# Secrets : jamais dans Git
+.env
+.env.*
+!.env.example
+**/.env
+# Sorties brutes des scripts (peuvent contenir des données personnelles)
+twenty-esme/out/
+__pycache__/
+*.pyc
