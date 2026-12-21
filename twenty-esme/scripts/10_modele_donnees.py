@@ -259,6 +259,12 @@ def build(m: Metadata) -> None:
     m.ensure_field(co, "derniereAttribution", "DATE_TIME", "Dernière attribution", icon="IconClock")
     m.ensure_relation(co, "membre", "Membre de l'espace", "workspaceMember", "fichesConseiller",
                       "Fiche conseiller", icon="IconUserCircle", target_icon="IconUserStar")
+    m.ensure_field(co, "posteZadarma", "TEXT", "Poste Zadarma", icon="IconPhone",
+                   description="Numéro de poste du standard Zadarma (ex. 100) : c'est ce poste qui sonne quand le conseiller clique sur « Appeler ».")
+
+    # ---------------------------------------------------------------- Téléphonie (objets natifs d'appel)
+    m.ensure_field("callRecording", "lienEnregistrement", "LINKS", "Écouter l'enregistrement", icon="IconPlayerPlay",
+                   description="Lien Zadarma vers l'enregistrement (valable 60 jours).")
 
 
 def main() -> int:

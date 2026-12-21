@@ -1,4 +1,4 @@
-import { defineApplicationRole } from 'twenty-sdk/define';
+import { defineApplicationRole, SystemPermissionFlag } from 'twenty-sdk/define';
 
 import {
   APP_DISPLAY_NAME,
@@ -15,6 +15,8 @@ export default defineApplicationRole({
     canSoftDeleteAllRecords: true,
     canDestroyAllRecords: false,
   },
+  // Résumé IA des appels (crédits IA de l'espace Twenty)
+  permissionFlagUniversalIdentifiers: [SystemPermissionFlag.AI],
   canBeAssignedToUsers: false,
   canBeAssignedToApiKeys: false,
 });

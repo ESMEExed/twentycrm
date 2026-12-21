@@ -18,3 +18,18 @@ export const WF_RDV = {
   step: '175183dd-6817-4cca-b02d-65ac5022769d',
 };
 export const LF_RDV_PLANIFIE = '07157e41-e42c-424d-83f4-b7c4b1900b7e';
+
+// Téléphonie Zadarma
+export const ZADARMA = {
+  varCleApi: '636dbd0e-90a2-4e83-a041-360023e7defe',
+  varSecretApi: 'd7c095f8-eba6-4c80-aba8-00d4de12d478',
+  varTranscription: 'df87934a-cc70-4dc2-a1f3-5765c8b3d919',
+  varLangue: '8a26d73d-5106-4195-b5f5-b38b0038e70a',
+  lfWebhook: 'f571eb8e-5c5d-4a85-8dcf-95fe04fb4ba0',
+  lfWebhookEcho: '5853d53d-c7bf-46af-9df2-ea9537725ca9',
+  lfAppeler: '7ab4e43c-9e7c-4dea-87f2-862a6bf1711a',
+  lfSuivi: '437a2440-0b66-45d9-b67b-4f48845eb6cf',
+  frontAppeler: '17f3fb1d-0f90-4107-8e6a-7353a0d82063',
+  cmdAppelerPersonne: '6224efae-7e27-4ec9-93d1-1dd5572db659',
+  cmdAppelerAffaire: 'af3636a2-2a81-4753-9be5-62e2ad2a7bef',
+};

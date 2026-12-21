@@ -11,6 +11,7 @@ Scripts versionnés et relançables pour paramétrer l'espace Twenty `esme-execu
 | 1. Modèle de données | Fait : 6 objets, ~120 champs et relations ; démo supprimée (corbeille) |
 | 2. Pipelines | Fait : 5 champs d'étape, 5 vues Kanban, dossier de menu « Pipelines » |
 | 3. Automatisations (sans mail) | Faites et testées : voir « Automatismes » ci-dessous |
+| Téléphonie Zadarma | Pont maison installé, inactif tant que les clés Zadarma ne sont pas saisies (voir « Téléphonie Zadarma ») |
 | 3. Séquences de mails, IA | En attente des modèles de mails et des boîtes Outlook |
 | 4 à 6 | À faire |
 
@@ -85,8 +86,56 @@ Nécessite Node.js 24.5 ou plus récent. Chacun utilise **sa propre clé API**. 
 | `participation-modifiee` | Création / modification d'une participation | Recompte les inscrits ; alerte à 10/12 et à 12/12 |
 | `verification-quotidienne` | Jours ouvrés, 8 h Paris | Sessions à confirmer ou annuler (alerte sous le seuil d'ouverture) ; relance des factures impayées |
 
+| `zadarma-appeler` | Bouton épinglé « Appeler » sur une personne ou une affaire | Fait sonner le poste du conseiller puis appelle le contact ; bloqué si « Ne plus contacter » ou « Ne pas prospecter » |
+| `zadarma-webhook` | Notifications Zadarma (signées) | Crée l'appel (objets natifs Appel / Enregistrement), le rattache à la personne, l'affaire et l'entreprise, met à jour la date du dernier contact si l'appel a abouti |
+| `zadarma-suivi` | Toutes les 15 minutes | Lien d'enregistrement, transcription, résumé IA, note sur la personne et l'affaire |
+
 Les tâches ne sont jamais créées deux fois (clé d'unicité dans le stockage clé-valeur de l'application).
 
 ## Où régler les délais
 
 Dans Twenty, objet **Paramètres** (menu de gauche). Modifier la colonne « Valeur (nombre) » ou « Valeur (texte) » : effet immédiat, sans redéploiement. Les jours fériés français sont calculés automatiquement ; les fermetures ESME s'ajoutent dans `FERMETURES`.
+
+## Téléphonie Zadarma
+
+Audit de l'application « twenty-zadarma » et choix retenu : `docs/zadarma_audit.md`.
+Elle n'est pas installée ; un pont plus simple fait partie de notre application `app/`.
+
+### Ce qui se passe lors d'un appel
+
+1. Sur une fiche Personne ou Affaire, le conseiller clique sur **Appeler** (en haut à droite).
+2. Zadarma fait sonner son poste (logiciel Zadarma ou téléphone). Il décroche, puis Zadarma compose le numéro du contact.
+3. À la fin de l'appel, Zadarma prévient Twenty. Un **Appel** est créé et rattaché à la personne, à son affaire en cours et à son entreprise. Si le contact a décroché, la **date du dernier contact** est mise à jour sur les trois fiches.
+4. Si l'appel est enregistré, Twenty récupère le lien d'écoute (valable 60 jours) puis demande la transcription à Zadarma.
+5. Quand la transcription est prête, l'IA de Twenty en fait un résumé (objet, besoins, formations évoquées, objections, prochaines étapes). Une **note** « … – résumé IA » est ajoutée sur la personne, l'affaire et l'entreprise, avec la transcription complète.
+
+Règles respectées :
+- aucun appel vers un contact en « Ne plus contacter » ni vers une entreprise en « Ne pas prospecter » ;
+- aucun contact créé automatiquement pour un numéro inconnu ;
+- les notifications sans signature Zadarma valide sont refusées.
+
+### Mise en service (à faire par ESME, rien n'est branché aujourd'hui)
+
+1. **Clés API Zadarma** : dans my.zadarma.com, menu Paramètres → Intégrations et API → Clés API. Les saisir dans Twenty, menu Paramètres → Applications → ESME Executive Education → variables `ZADARMA_API_KEY` et `ZADARMA_API_SECRET`. Jamais dans un fichier, un mail ou GitHub.
+2. **Poste de chaque conseiller** : dans l'objet Conseillers, champ « Poste Zadarma » (ex. 100, 101, 102), et lier la fiche au membre Twenty (champ « Membre de l'espace »).
+3. **Adresse des notifications** : copier l'adresse de la fonction `zadarma-webhook` dans Twenty (Paramètres → Applications → ESME Executive Education, onglet Vue d'ensemble, « App URL », puis ajouter `/zadarma/webhook`). Dans Zadarma : Paramètres → Intégrations et API → Notifications, coller l'adresse, puis cocher fin d'appel entrant (NOTIFY_END), fin d'appel sortant (NOTIFY_OUT_END), enregistrement prêt (NOTIFY_RECORD) et reconnaissance vocale (SPEECH_RECOGNITION).
+4. **Enregistrement** : dans le standard Zadarma, activer l'enregistrement des appels sur les postes concernés, avec stockage dans le cloud. Laisser la reconnaissance vocale automatique désactivée : Twenty la demande lui-même, uniquement pour les appels enregistrés (sinon elle serait facturée deux fois).
+5. **Information de l'interlocuteur (RGPD)** : activer dans Zadarma un message d'accueil « cet appel peut être enregistré » ; à défaut, le conseiller l'annonce oralement en début d'appel.
+
+### Coûts à vérifier avant d'activer
+
+- Le standard Zadarma est gratuit, mais les communications sortantes, le stockage des enregistrements et surtout la **transcription** (facturée à la minute) dépendent de l'offre Zadarma. Pour couper la transcription : variable `ZADARMA_DEMANDER_TRANSCRIPTION` = faux.
+- Le résumé consomme des **crédits IA** de l'espace Twenty.
+
+### Limites connues
+
+- La transcription Zadarma ne sait pas qui parle : elle est présentée en « Voix 1 / Voix 2 ».
+- Le lien d'écoute expire après 60 jours (limite Zadarma) ; la transcription et le résumé restent dans Twenty.
+- Un appel passé directement depuis le téléphone, sans le bouton, est rattaché grâce au numéro (si un seul contact a ce numéro) et à son affaire en cours la plus récente.
+- Test de bout en bout impossible sans compte Zadarma : seuls les éléments ci-dessous ont été vérifiés.
+
+### Ce qui a été vérifié
+
+- Calcul des signatures Zadarma, numéros, heures de Paris, statuts : 8 tests unitaires (`app/src/lib/__tests__/zadarma.test.ts`).
+- Création des objets natifs Appel, Cible, Participant, Enregistrement (avec résumé et lien) par l'API : test réalisé puis supprimé.
+- Adresse de notification déployée : elle répond au test d'adresse de Zadarma, et refuse les notifications tant que les clés ne sont pas saisies.
