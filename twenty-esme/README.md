@@ -196,7 +196,9 @@ puis `python scripts/14_import_sessions_inter.py` (seules les nouvelles sessions
   « Ne pas contacter ». Le consentement de prospection n'est **jamais** coché par le formulaire.
 
 ### Fiche Entreprise allégée (`scripts/18_fiche_entreprise.py`)
-La fiche, la liste et le formulaire « + Nouveau » n'affichent que : SIRET, secteur, OPCO, effectif,
+Le formulaire « + Nouveau » ne demande que le **SIRET** et le **nom** : tout le reste se remplit
+tout seul juste après « Créer » (Twenty n'exécute rien pendant la saisie dans ses formulaires natifs ;
+le remplissage en direct se fait dans le formulaire « Nouvelle entreprise »). La fiche et la liste n'affichent que : SIRET, secteur, OPCO, effectif,
 année de l'effectif, taille, adresse (+ « Ne pas prospecter » sur la fiche), puis les blocs
 **Contacts** et **Affaires**. Les autres champs sont **masqués, pas supprimés** : leurs données restent.
 

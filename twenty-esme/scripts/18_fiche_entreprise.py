@@ -16,7 +16,7 @@ FICHE = ["siret", "secteur", "opco", "effectifInsee", "anneeEffectif", "tailleFi
          "nePasProspecter"]
 LISTE = ["name", "siret", "secteur", "opco", "effectifInsee", "anneeEffectif", "tailleFinancement", "address",
          "people"]
-CREATION = ["name", "siret", "secteur", "opco", "effectifInsee", "anneeEffectif", "tailleFinancement", "address"]
+CREATION = ["siret", "name"]  # le reste se remplit tout seul après validation (SIRET)
 TITRES_WIDGETS = {"people": "Contacts", "opportunities": "Affaires"}
 
 
