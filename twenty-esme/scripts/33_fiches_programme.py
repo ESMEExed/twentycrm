@@ -17,6 +17,8 @@ from lib.metadata import Metadata  # noqa: E402
 from lib.twenty import ROOT, Twenty  # noqa: E402
 
 DOSSIER = ROOT / "programmes"
+# Copie publique des mêmes PDF sur le site du catalogue (dépôt Catalogue_Inter_2027, dossier programmes/)
+URL_PUBLIQUE = "https://esmeexed.github.io/Catalogue_Inter_2027/programmes/{fichier}"
 
 
 def main() -> int:
@@ -33,6 +35,12 @@ def main() -> int:
         if not f:
             print(f"! {code} : formation introuvable dans Twenty")
             continue
+        # Lien public (permanent) : utilisé dans les mails, le nom de la formation devient cliquable
+        url = URL_PUBLIQUE.format(fichier=pdf.name)
+        if (f.get("lienProgramme") or {}).get("primaryLinkUrl") != url:
+            tw.patch(f"/rest/formations/{f['id']}", {"lienProgramme": {
+                "primaryLinkUrl": url, "primaryLinkLabel": f"Programme {code}", "secondaryLinks": []}})
+            print(f"~ lien {code}")
         nom = f"Programme {code}.pdf"
         if any((x or {}).get("label") == nom for x in (f.get("ficheProgramme") or [])):
             inchanges += 1

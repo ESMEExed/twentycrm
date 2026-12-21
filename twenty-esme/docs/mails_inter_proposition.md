@@ -20,6 +20,8 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 2. Pas de réponse après 5 jours ouvrés → **mail 4**.
 3. Toujours rien après 10 jours ouvrés → **mail 5** (dernier message).
 
+**Dans tous les mails**, le nom de la formation est un lien : en cliquant dessus, le client ouvre la fiche programme (PDF).
+
 **Ensuite** : un mail à chaque étape. Les entreprises reçoivent les mails 6 à 14. Les particuliers reçoivent leur version, dont le nom finit par PART, DE, SAL ou AUT.
 
 **Les relances s'arrêtent dès que** l'opportunité change d'étape, que le contact est marqué « Ne plus contacter », ou qu'il répond STOP.
@@ -43,7 +45,7 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 | `{Entreprise}` | Raison sociale | Entreprise → Nom |
 | `{Secteur}` | Ex. Production d'électricité | Entreprise → Secteur |
 | `{OPCO}` | OPCO de l'entreprise | Entreprise → OPCO de rattachement |
-| `{Formation}` | Titre de la formation | Opportunité → Formation |
+| `{Formation}` | Titre de la formation, **cliquable : il ouvre la fiche programme (PDF)** | Opportunité → Formation (+ Lien du programme) |
 | `{Code formation}` | Ex. HT 300 | Formation → Code |
 | `{Durée}` | Ex. 4 jours (28 h) | Formation → Durée |
 | `{Prix inter}` | Prix par personne | Formation → Prix inter affiché |
@@ -55,9 +57,9 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 | `{Réf. devis}` | Numéro Queoval | Opportunité → Réf. devis Queoval |
 | `{Financeur}` | France Travail / votre employeur / votre fonds de formation | Selon le statut professionnel du particulier |
 | `{Domaine}` | Ex. énergies & services | Domaine ESME visé de l'entreprise, déduit de son code NAF (modifiable) |
-| `{Formations proposées}` | 3 formations du domaine, avec leur prochaine session | Formation de l'opportunité si elle est choisie, sinon les formations du domaine qui ont une session bientôt |
+| `{Formations proposées}` | 3 formations du domaine, avec leur prochaine session ; chaque nom est cliquable (fiche programme) | Formation de l'opportunité si elle est choisie, sinon les formations du domaine qui ont une session bientôt |
 | `{Statut}` | Demandeur d'emploi, salarié… | Personne → Statut professionnel |
-| `{Lien programme}` | Lien vers la page du programme. S'il n'y a pas de lien, le PDF du programme est joint au mail | Formation → Lien du programme, sinon Formation → Fiche programme (PDF) |
+| `{Lien programme}` | « programme HT 300 (PDF) », cliquable | Formation → Lien du programme (fiche PDF en ligne sur le site du catalogue) |
 | `{Lien catalogue}` | Catalogue du domaine qui correspond à l'entreprise | Paramètres (un lien par domaine, voir plus bas) |
 | `{Lien RDV}` | Page de prise de RDV du conseiller (téléphone ou visio) | Fiche conseiller → Lien Bookings (Microsoft Bookings) |
 | `{Lien simulateur}` | Simulateur de plan de développement des compétences | Paramètres → LIEN_SIMULATEUR_PDC |
@@ -81,7 +83,6 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 > - Format : en présentiel, en petit groupe de 12 personnes maximum
 > - Lieux : Paris et Lyon
 > - Tarif inter : {Prix inter} HT par participant
-> - Programme détaillé : {Lien programme}
 >
 > **Les prochaines sessions**
 > {Prochaines sessions}
@@ -140,7 +141,6 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 > - Durée : {Durée}
 > - Format : en présentiel, en petit groupe de 12 personnes maximum
 > - Lieux : Paris et Lyon
-> - Programme détaillé : {Lien programme}
 >
 > **Les prochaines sessions**
 > {Prochaines sessions}
@@ -179,7 +179,6 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 > - Format : en présentiel, en petit groupe de 12 personnes maximum
 > - Lieux : Paris et Lyon
 > - Tarif : {Prix inter} HT
-> - Programme détaillé : {Lien programme}
 >
 > **Les prochaines sessions**
 > {Prochaines sessions}
@@ -218,7 +217,6 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 > - Format : en présentiel, en petit groupe de 12 personnes maximum
 > - Lieux : Paris et Lyon
 > - Tarif : {Prix inter} HT
-> - Programme détaillé : {Lien programme}
 >
 > **Les prochaines sessions**
 > {Prochaines sessions}

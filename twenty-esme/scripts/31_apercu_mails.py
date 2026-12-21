@@ -11,7 +11,7 @@ OUT = RACINE / "docs/apercus/mails_inter.html"
 EXEMPLE = {
     "Civilité": "Madame", "Prénom": "Alice", "Nom": "Durand (TEST)",
     "Entreprise": "TEST Formulaire SARL", "OPCO": "OPCO 2i",
-    "Formation": "Maîtrisez l'environnement des postes HTB", "Code formation": "HT 300",
+    "Formation": "⟦https://esmeexed.github.io/Catalogue_Inter_2027/programmes/HT-300.pdf|Maîtrisez l'environnement des postes HTB⟧", "Code formation": "HT 300",
     "Durée": "4 jours (28 h)", "Prix inter": "3 600 €",
     "Date début": "mardi 14 décembre 2027", "Date fin": "vendredi 17 décembre 2027",
     "Lieu": "Paris", "Salle": "[salle à préciser]", "Créneau": "journée",
@@ -20,9 +20,9 @@ EXEMPLE = {
     "Tél. conseiller": "[téléphone du conseiller]", "Poste": "Responsable maintenance",
     "Secteur": "Production d'électricité",
     "Prochaines sessions": "- Paris : du 31 mai au 3 juin 2027 (12 places)\n- Lyon : du 30 novembre au 3 décembre 2027 (12 places)\n- Paris : du 14 au 17 décembre 2027 (12 places)",
-    "Lien programme": "programme HT 300 (PDF)", "Lien catalogue": "esmeexed.github.io/Catalogue_Inter_2027",
-    "Lien RDV": "Réservez un temps d'échange (Microsoft Bookings)", "Domaine": "énergies & services",
-    "Formations proposées": "- HT 300 · Maîtrisez l'environnement des postes HTB (4 jours) · prochaine session : Paris, 31 mai 2027\n- HT 200 · Concevez des installations électriques HTA/BT (3 jours) · prochaine session : Paris, 9 février 2027\n- SGRID 100 · Smart Grids : construire les réseaux de demain (1 jour) · prochaine session : Paris, 18 février 2027", "Lien simulateur": "[lien du simulateur]",
+    "Lien programme": "⟦https://esmeexed.github.io/Catalogue_Inter_2027/programmes/HT-300.pdf|programme HT 300 (PDF)⟧", "Lien catalogue": "⟦https://esmeexed.github.io/Catalogue_Inter_2027/|catalogue 2027⟧",
+    "Lien RDV": "⟦https://bookings.cloud.microsoft/|réserver un créneau⟧", "Domaine": "énergies & services",
+    "Formations proposées": "- HT 300 · ⟦https://esmeexed.github.io/Catalogue_Inter_2027/programmes/HT-300.pdf|Maîtrisez l'environnement des postes HTB⟧ (4 jours) · prochaine session : Paris, 31 mai 2027\n- HT 200 · ⟦https://esmeexed.github.io/Catalogue_Inter_2027/programmes/HT-200.pdf|Concevez des installations électriques HTA/BT⟧ (3 jours) · prochaine session : Paris, 9 février 2027\n- SGRID 100 · ⟦https://esmeexed.github.io/Catalogue_Inter_2027/programmes/SGRID-100.pdf|Smart Grids : construire les réseaux de demain⟧ (1 jour) · prochaine session : Paris, 18 février 2027", "Lien simulateur": "[lien du simulateur]",
 }
 
 # Exemple « particulier » pour les mails *_DE, *_SAL, *_AUT, *_PART
@@ -40,7 +40,9 @@ def remplir(t):
 
 def md_inline(t):
     t = html.escape(t)
-    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
+    t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
+    # ⟦url|texte⟧ : lien cliquable (nom de la formation, programme, catalogue, RDV)
+    return re.sub(r"⟦([^|⟧]+)\|([^⟧]+)⟧", r'<a href="\1" target="_blank" rel="noopener">\2</a>', t)
 
 def corps_html(lignes):
     out, liste = [], []
@@ -95,6 +97,7 @@ h1{font-size:22px;margin:0 0 4px} .intro{color:#4b5563;margin:0 0 24px;max-width
 .entete div{margin:2px 0} .entete .lbl{color:#6b7280;display:inline-block;width:52px}
 .objet{font-size:17px;font-weight:600;margin-top:6px!important}
 .corps{padding:8px 16px 16px;font-size:15px;line-height:1.55}
+.corps a{color:#1d4ed8}
 .corps ul{margin:4px 0 12px 20px;padding:0}
 .brouillon{display:inline-block;background:#fef3c7;color:#92400e;border-radius:4px;padding:1px 6px;font-size:12px;margin-left:6px}
 """
@@ -112,7 +115,7 @@ def main():
 <div class="entete">
 <div><span class="lbl">De :</span> {html.escape(EXEMPLE['Conseiller'])} (sa boîte mail)<span class="brouillon">Envoi automatique</span></div>
 <div><span class="lbl">À :</span> {html.escape(EXEMPLE['Prénom'])} {html.escape(EXEMPLE['Nom'])} · {html.escape(EXEMPLE['Entreprise'])}</div>
-<div class="objet">{md_inline(remplir(objet))}</div>
+<div class="objet">{md_inline(re.sub(r"⟦[^|⟧]+\|([^⟧]+)⟧", r"\1", remplir(objet)))}</div>
 </div>
 <div class="corps">{corps_html(corps)}</div>
 </div>""")
