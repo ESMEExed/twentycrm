@@ -20,8 +20,9 @@ EXEMPLE = {
     "Tél. conseiller": "[téléphone du conseiller]", "Poste": "Responsable maintenance",
     "Secteur": "Production d'électricité",
     "Prochaines sessions": "- Paris : du 31 mai au 3 juin 2027 (12 places)\n- Lyon : du 30 novembre au 3 décembre 2027 (12 places)\n- Paris : du 14 au 17 décembre 2027 (12 places)",
-    "Lien programme": "[lien du programme]", "Lien catalogue": "[lien du catalogue Énergies & services]",
-    "Lien RDV": "[lien de prise de RDV du conseiller]", "Lien simulateur": "[lien du simulateur]",
+    "Lien programme": "programme HT 300 (PDF)", "Lien catalogue": "esmeexed.github.io/Catalogue_Inter_2027",
+    "Lien RDV": "Réservez un temps d'échange (Microsoft Bookings)", "Domaine": "énergies & services",
+    "Formations proposées": "- HT 300 · Maîtrisez l'environnement des postes HTB (4 jours) · prochaine session : Paris, 31 mai 2027\n- HT 200 · Concevez des installations électriques HTA/BT (3 jours) · prochaine session : Paris, 9 février 2027\n- SGRID 100 · Smart Grids : construire les réseaux de demain (1 jour) · prochaine session : Paris, 18 février 2027", "Lien simulateur": "[lien du simulateur]",
 }
 
 # Exemple « particulier » pour les mails *_DE, *_SAL, *_AUT, *_PART

@@ -54,6 +54,8 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 | `{Montant}` | Ex. 10 800 € | Opportunité → Montant |
 | `{Réf. devis}` | Numéro Queoval | Opportunité → Réf. devis Queoval |
 | `{Financeur}` | France Travail / votre employeur / votre fonds de formation | Selon le statut professionnel du particulier |
+| `{Domaine}` | Ex. énergies & services | Domaine ESME visé de l'entreprise, déduit de son code NAF (modifiable) |
+| `{Formations proposées}` | 3 formations du domaine, avec leur prochaine session | Formation de l'opportunité si elle est choisie, sinon les formations du domaine qui ont une session bientôt |
 | `{Statut}` | Demandeur d'emploi, salarié… | Personne → Statut professionnel |
 | `{Lien programme}` | Lien vers la page du programme. S'il n'y a pas de lien, le PDF du programme est joint au mail | Formation → Lien du programme, sinon Formation → Fiche programme (PDF) |
 | `{Lien catalogue}` | Catalogue du domaine qui correspond à l'entreprise | Paramètres (un lien par domaine, voir plus bas) |
@@ -92,7 +94,7 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 >
 > 👉 **Choisir un créneau : {Lien RDV}**
 >
-> Vous pouvez aussi découvrir toutes nos formations dans votre domaine : {Lien catalogue}
+> 👉 **Découvrir toutes nos formations dans votre domaine : {Lien catalogue}**
 >
 > Bien cordialement,
 > {Conseiller}
@@ -156,6 +158,8 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 >
 > 👉 **Choisir un créneau : {Lien RDV}**
 >
+> 👉 **Découvrir toutes nos formations : {Lien catalogue}**
+>
 > Bien cordialement,
 > {Conseiller}
 > {Fonction}, ESME Executive Education
@@ -193,6 +197,8 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 >
 > 👉 **Choisir un créneau : {Lien RDV}**
 >
+> 👉 **Découvrir toutes nos formations : {Lien catalogue}**
+>
 > Bien cordialement,
 > {Conseiller}
 > {Fonction}, ESME Executive Education
@@ -227,6 +233,8 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 >
 > 👉 **Choisir un créneau : {Lien RDV}**
 >
+> 👉 **Découvrir toutes nos formations : {Lien catalogue}**
+>
 > Bien cordialement,
 > {Conseiller}
 > {Fonction}, ESME Executive Education
@@ -258,23 +266,23 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 ## INTER_MAIL_3 · Lead identifié (prospection à froid)
 
 **Quand :** dès que le lead identifié est ajouté. Puis passage automatique en « Contacté ».
-**Objet :** {Entreprise} : faire monter vos équipes en compétences sur {Formation}
+**Objet :** {Entreprise} : former vos équipes en {Domaine}
 
 > Bonjour {Civilité} {Nom},
 >
-> En tant que {Poste} chez {Entreprise}, vous êtes peut-être confronté(e) à la question de la montée en compétences de vos équipes techniques.
+> En tant que {Poste} chez {Entreprise}, vous êtes peut-être confronté(e) à la question de la montée en compétences de vos équipes en {Domaine}.
 >
-> ESME Executive Education, le centre de formation continue de l'école d'ingénieurs ESME, propose la formation **{Formation}** ({Durée}), conçue pour des professionnels en poste :
+> ESME Executive Education, le centre de formation continue de l'école d'ingénieurs ESME, propose des formations courtes, conçues pour des professionnels en poste. Celles-ci pourraient vous intéresser :
+> {Formations proposées}
+>
+> 👉 **Découvrir toutes nos formations en {Domaine} : {Lien catalogue}**
+>
+> **Pourquoi nous ?**
 > - des groupes de 12 personnes maximum, pour un apprentissage concret ;
 > - des sessions à Paris et à Lyon, ou directement dans vos locaux (intra) ;
 > - une prise en charge possible par votre OPCO ({OPCO}).
 >
-> **Prochaines sessions**
-> {Prochaines sessions}
->
-> Découvrez nos formations pour votre secteur : {Lien catalogue}
->
-> Seriez-vous disponible pour un échange de 15 minutes, afin de voir si cette formation peut répondre à vos besoins ?
+> Seriez-vous disponible pour un échange de 15 minutes, afin de voir si l'une de ces formations peut répondre à vos besoins ?
 >
 > 👉 **Choisir un créneau : {Lien RDV}**
 >
@@ -292,7 +300,7 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 
 > Bonjour {Civilité} {Nom},
 >
-> Je me permets de revenir vers vous au sujet de la formation **{Formation}**.
+> Je me permets de revenir vers vous au sujet de nos formations en {Domaine}.
 >
 > Beaucoup d'entreprises choisissent d'abord d'inscrire un ou deux collaborateurs à une session inter, pour évaluer la formation, avant d'organiser une session dédiée à leurs équipes.
 >
@@ -312,13 +320,13 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 ## INTER_MAIL_5 · Dernier message prospection à froid
 
 **Quand :** 10 jours ouvrés après le mail 3, sans réponse.
-**Objet :** Dernier message concernant {Formation}
+**Objet :** Dernier message concernant nos formations en {Domaine}
 
 > Bonjour {Civilité} {Nom},
 >
 > Je ne souhaite pas vous déranger davantage : c'est mon dernier message à ce sujet.
 >
-> Si la formation de vos équipes sur **{Formation}** devient un sujet chez {Entreprise}, je reste à votre disposition. Vous pouvez réserver un créneau quand vous le souhaitez : {Lien RDV}
+> Si la formation de vos équipes en {Domaine} devient un sujet chez {Entreprise}, je reste à votre disposition. Vous pouvez réserver un créneau quand vous le souhaitez : {Lien RDV}
 >
 > Et pour garder nos formations sous la main : {Lien catalogue}
 >
@@ -782,6 +790,15 @@ Mêmes étapes que pour les entreprises, mais écrites pour une personne qui se 
 | Contacté | Les mails 1 à 5 s'en occupent. |
 | Entrée en formation | La convocation (mail 12) a déjà tout donné. |
 | Facturé | La facture part de Queoval. |
+
+## Prospection à froid : comment Twenty connaît le secteur ?
+
+1. L'entreprise a un SIRET. Twenty récupère son code d'activité (NAF) auprès de l'État.
+2. Il en déduit le domaine ESME : énergie, eau, BTP → Énergies & services ; industrie → Industrie ; informatique, télécoms → Numérique.
+3. Le mail présente **3 formations de ce domaine**, choisies parmi celles qui ont une session prochainement, plus le lien du catalogue du domaine.
+4. Si le conseiller a choisi une formation précise sur l'opportunité, c'est celle-là qui est présentée en premier.
+
+Le domaine reste modifiable à la main dans la fiche entreprise.
 
 ## Quel catalogue pour quelle entreprise ?
 
