@@ -1,7 +1,7 @@
 // Complète une fiche Entreprise à partir de son SIRET (API Recherche d'entreprises + table OPCO).
 // Ne remplace JAMAIS une valeur déjà saisie : seuls les champs vides (ou « À vérifier ») sont remplis.
 import { getRecord, updateRecord } from 'src/lib/crm';
-import { estANePasProspecter, rechercherEntreprises, type FicheEntreprise } from 'src/lib/entreprise';
+import { domainesDepuisNaf, estANePasProspecter, rechercherEntreprises, type FicheEntreprise } from 'src/lib/entreprise';
 import { nettoyerSiret, siretValide } from 'src/lib/regles';
 
 type Rec = Record<string, any>;
@@ -14,6 +14,11 @@ export const completerDepuisFiche = (c: Rec, f: FicheEntreprise): Rec => {
   if (siret !== c.siret) maj.siret = siret;
   if (vide(c.name) && f.raisonSociale) maj.name = f.raisonSociale;
   if (vide(c.secteur) && f.secteur) maj.secteur = f.secteur;
+  // Domaine ESME visé : seulement s'il est vide (une valeur choisie à la main est gardée)
+  if (!Array.isArray(c.domaineEsme) || c.domaineEsme.length === 0) {
+    const domaines = domainesDepuisNaf(f.nafCode ?? c.secteur);
+    if (domaines.length) maj.domaineEsme = domaines;
+  }
   if (vide(c.effectifInsee) && f.effectifInsee) maj.effectifInsee = f.effectifInsee;
   if (vide(c.anneeEffectif) && f.anneeEffectif) maj.anneeEffectif = f.anneeEffectif;
   if ((vide(c.tailleFinancement) || c.tailleFinancement === 'A_VERIFIER') && f.tailleFinancement !== 'A_VERIFIER') maj.tailleFinancement = f.tailleFinancement;

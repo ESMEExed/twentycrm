@@ -51,6 +51,35 @@ export const secteurDepuisNaf = (code?: string | null): string => {
   return libelle ? `${code} – ${libelle}` : code;
 };
 
+// ---------------------------------------------------------------- Domaine ESME visé (depuis le NAF)
+// Sert à choisir le catalogue et les formations proposées dans les mails de prospection.
+// Règle volontairement simple, par division NAF (2 premiers chiffres) ; une entreprise peut avoir 2 domaines.
+// Aucun domaine trouvé : liste vide (le mail cite alors le catalogue général).
+const DOMAINES_PAR_DIVISION: Record<string, string[]> = {};
+const ajouter = (divisions: number[], domaines: string[]) => {
+  for (const d of divisions) DOMAINES_PAR_DIVISION[String(d).padStart(2, '0')] = domaines;
+};
+const intervalle = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+ajouter(intervalle(10, 33), ['INDUSTRIE']); // industrie manufacturière
+ajouter([26], ['INDUSTRIE', 'NUMERIQUE']); // produits informatiques, électroniques
+ajouter([27], ['INDUSTRIE', 'ENERGIES_SERVICES']); // équipements électriques
+ajouter(intervalle(35, 39), ['ENERGIES_SERVICES']); // énergie, eau, déchets
+ajouter(intervalle(41, 43), ['ENERGIES_SERVICES']); // construction, installations électriques
+ajouter([61, 62, 63], ['NUMERIQUE']); // télécoms, informatique, services d'information
+ajouter([81], ['ENERGIES_SERVICES']); // services aux bâtiments
+const DOMAINES_PAR_CLASSE: Record<string, string[]> = {
+  '58.2': ['NUMERIQUE'], // édition de logiciels
+  '71.1': ['ENERGIES_SERVICES', 'INDUSTRIE'], // ingénierie, études techniques
+  '71.2': ['INDUSTRIE'], // contrôle technique
+};
+
+// Accepte « 62.01Z » ou « 62.01Z – Programmation informatique ».
+export const domainesDepuisNaf = (naf?: string | null): string[] => {
+  const code = String(naf ?? '').trim().match(/^(\d{2})\.?(\d)/);
+  if (!code) return [];
+  return DOMAINES_PAR_CLASSE[`${code[1]}.${code[2]}`] ?? DOMAINES_PAR_DIVISION[code[1]] ?? [];
+};
+
 // ---------------------------------------------------------------- OPCO
 export const opcoDepuisIdcc = (idccs: readonly string[] | null | undefined): { opco: string; idcc: string[] } => {
   const liste = [...new Set((idccs ?? []).map((i) => String(i).padStart(4, '0')).filter((i) => i !== '9999'))];

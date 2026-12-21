@@ -161,7 +161,7 @@ describe('Remplissage d’une fiche Entreprise existante', () => {
     expect(maj.name).toBeUndefined();
   });
   it('ne change rien sur une fiche complète', () => {
-    const complete = { name: 'X', siret: '73282932000074', secteur: 's', effectifInsee: 'e', anneeEffectif: 2023, tailleFinancement: 'PLUS_300', opco: 'AKTO', address: { addressCity: 'PARIS' }, ville: 'PARIS', region: 'IDF' };
+    const complete = { name: 'X', siret: '73282932000074', secteur: 's', effectifInsee: 'e', anneeEffectif: 2023, tailleFinancement: 'PLUS_300', opco: 'AKTO', address: { addressCity: 'PARIS' }, ville: 'PARIS', region: 'IDF', domaineEsme: ['INDUSTRIE'] };
     expect(completerDepuisFiche(complete, fiche)).toEqual({});
   });
 });
@@ -175,5 +175,24 @@ describe('Nom automatique d’une opportunité', () => {
   it('omet ce qui est inconnu', () => {
     expect(construireNom({ codes: [''], entreprise: 'ESME', participants: 1, amountMicros: null })).toBe('ESME – 1 participant');
     expect(formaterEuros(0)).toBeNull();
+  });
+});
+
+describe('Domaine ESME depuis le NAF', () => {
+  it('trouve le domaine selon le code NAF', async () => {
+    const { domainesDepuisNaf } = await import('src/lib/entreprise');
+    expect(domainesDepuisNaf('35.13Z')).toEqual(['ENERGIES_SERVICES']);
+    expect(domainesDepuisNaf('62.01Z – Programmation informatique')).toEqual(['NUMERIQUE']);
+    expect(domainesDepuisNaf('25.62B')).toEqual(['INDUSTRIE']);
+    expect(domainesDepuisNaf('27.12Z')).toEqual(['INDUSTRIE', 'ENERGIES_SERVICES']);
+    expect(domainesDepuisNaf('71.12B')).toEqual(['ENERGIES_SERVICES', 'INDUSTRIE']);
+    expect(domainesDepuisNaf('58.29C')).toEqual(['NUMERIQUE']);
+    expect(domainesDepuisNaf('64.19Z')).toEqual([]);
+    expect(domainesDepuisNaf(null)).toEqual([]);
+  });
+  it('remplit le domaine seulement s’il est vide', () => {
+    const fiche: any = { secteur: '35.13Z – Distribution d’électricité', nafCode: '35.13Z', adresse: {}, tailleFinancement: 'A_VERIFIER', opco: 'A_VERIFIER' };
+    expect(completerDepuisFiche({ siret: '1', name: 'X', secteur: 'x', domaineEsme: [] }, fiche).domaineEsme).toEqual(['ENERGIES_SERVICES']);
+    expect(completerDepuisFiche({ siret: '1', name: 'X', secteur: 'x', domaineEsme: ['NUMERIQUE'] }, fiche).domaineEsme).toBeUndefined();
   });
 });
