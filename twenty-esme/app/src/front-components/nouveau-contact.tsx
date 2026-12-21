@@ -209,7 +209,7 @@ const NouveauContact = () => {
         setMembres(r?.membres ?? []);
         if (r?.moi) setPorteur((p) => p ?? r.moi);
       })
-      .catch(() => setMessageGeneral('La liste des porteurs d’affaires n’a pas pu être chargée. Réessayez en rouvrant le formulaire.'));
+      .catch((err: any) => setMessageGeneral(`Le formulaire n’arrive pas à joindre le CRM (${err?.status ?? ''} ${err?.message ?? 'erreur inconnue'}). Faites une capture d’écran de ce message.`));
   }, []);
 
   useEffect(() => {
@@ -249,9 +249,9 @@ const NouveauContact = () => {
       }
       setResultats(fiches);
       setRecherche({ enCours: false, message: r.message || undefined });
-    } catch {
+    } catch (err: any) {
       if (n === numeroRecherche.current) {
-        setRecherche({ enCours: false, message: 'Le service de recherche ne répond pas : saisissez l’entreprise à la main.', erreur: true });
+        setRecherche({ enCours: false, message: `La recherche a échoué (${err?.status ?? ''} ${err?.message ?? 'erreur inconnue'}). Faites une capture d’écran de ce message.`, erreur: true });
       }
     }
   };
@@ -495,7 +495,8 @@ const NouveauContact = () => {
                 Saisir à la main
               </LightButton>
             </div>
-            {recherche.enCours ? <Loader /> : null}
+            {recherche.enCours ? <Text color="secondary">Recherche en cours…</Text> : null}
+            {!recherche.enCours && resultats.length ? <Text color="secondary">{`${resultats.length} établissement(s) trouvé(s) : cliquez sur le bon.`}</Text> : null}
             {recherche.message ? <Callout status={recherche.erreur ? 'error' : 'neutral'} title={recherche.message} /> : null}
             {resultats.map((f) => (
               <LightButton key={f.siret} onClick={() => choisir(f)}>

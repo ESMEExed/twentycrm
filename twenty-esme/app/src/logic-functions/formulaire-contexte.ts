@@ -4,9 +4,11 @@ import type { LogicFunctionExecutionContext, RoutePayload } from 'twenty-sdk/log
 
 import { FORMULAIRE_CONTACT } from 'src/constants/universal-identifiers';
 import { findRecords } from 'src/lib/crm';
+import { tracer } from 'src/lib/trace';
 
 const handler = async (_event: RoutePayload, ctx: LogicFunctionExecutionContext) => {
   const membres = await findRecords('workspaceMembers', 'deletedAt[is]:NULL', 100);
+  await tracer('ouverture', { membre: Boolean(ctx?.workspaceMemberId) });
   return {
     ok: true,
     moi: ctx?.workspaceMemberId ?? null,

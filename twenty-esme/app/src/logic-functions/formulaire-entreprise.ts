@@ -5,6 +5,7 @@ import type { RoutePayload } from 'twenty-sdk/logic-function';
 
 import { FORMULAIRE_CONTACT } from 'src/constants/universal-identifiers';
 import { findRecords } from 'src/lib/crm';
+import { tracer } from 'src/lib/trace';
 import { messageSiret, nettoyerSiret, rechercherEntreprises, type Recherche } from 'src/lib/entreprise';
 
 const handler = async (event: RoutePayload<Recherche>) => {
@@ -15,6 +16,7 @@ const handler = async (event: RoutePayload<Recherche>) => {
     if (erreur) return { ok: false, message: erreur };
   }
   const r = await rechercherEntreprises(demande);
+  await tracer('entreprise', { parSiret: Boolean(siret), lettres: String(demande.nom ?? '').length, ok: r.ok, resultats: r.ok ? r.fiches.length : 0, message: r.ok ? '' : r.message });
   if (!r.ok) return r;
 
   // Entreprises déjà présentes dans le CRM, par SIRET

@@ -62,3 +62,6 @@ export const COMPLETER_ENTREPRISE = {
   front: '22a3e99d-ec74-423d-a11e-a938e3f2195d',
   cmd: 'd6e94a0f-5793-4386-939d-49d291fbc11e',
 };
+
+// Diagnostic du formulaire : dernières demandes reçues par le serveur
+export const LF_FORMULAIRE_TRACE = '24ff388e-b2f8-43a0-966f-8980475dd3ff';
