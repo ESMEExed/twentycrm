@@ -42,6 +42,9 @@ def main() -> int:
         options = [{"value": v, "label": l, "position": i, "color": COLOR[ph]} for i, (v, l, ph) in enumerate(cfg["etapes"])]
         m.ensure_field("opportunity", cfg["champ"], "SELECT", cfg["libelleChamp"], options=options,
                        icon=cfg["icone"], description=f"Étape du pipeline {disp}")
+        # Champ déjà existant : ajoute les nouvelles étapes et met à jour les libellés (sans rien retirer)
+        m.ensure_options("opportunity", cfg["champ"], [(v, l) for v, l, _ in cfg["etapes"]],
+                         colors={v: COLOR[ph] for v, _, ph in cfg["etapes"]})
     m.refresh()
     fid = {f["name"]: f["id"] for f in m.obj("opportunity")["fields"]}
 
@@ -79,6 +82,16 @@ def main() -> int:
                     gql(tw, "mutation($i:CreateViewFieldInput!){ createViewField(input:$i){ id } }", {"i": {
                         "viewId": view_id, "fieldMetadataId": fid[fname], "position": i, "isVisible": True}})
             m.log.append(f"+ vue {name}")
+        # Colonnes du Kanban dans l'ordre des étapes (une étape ajoutée arrive sinon en dernier)
+        ordre = {v: i for i, (v, _, _) in enumerate(cfg["etapes"])}
+        groupes = gql(tw, "query($id:String!){ getViewGroups(viewId:$id){ id fieldValue position } }",
+                      {"id": view_id})["getViewGroups"]
+        for g in groupes:
+            voulu = ordre.get(g["fieldValue"], len(ordre))
+            if g["position"] != voulu:
+                gql(tw, "mutation($i:UpdateViewGroupInput!){ updateViewGroup(input:$i){ id } }",
+                    {"i": {"id": g["id"], "update": {"position": voulu}}})
+                m.log.append(f"~ colonne {name} : {g['fieldValue'] or '(vide)'} -> {voulu}")
         if not any(n["type"] == "VIEW" and n["viewId"] == view_id for n in nav):
             gql(tw, "mutation($i:CreateNavigationMenuItemInput!){ createNavigationMenuItem(input:$i){ id } }",
                 {"i": {"type": "VIEW", "viewId": view_id, "parentId": folder["id"], "position": pos}})

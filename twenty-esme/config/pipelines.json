@@ -3,7 +3,8 @@
   "INTER": {
     "champ": "etapeInter", "libelleChamp": "Étape Inter", "vue": "Pipeline Inter", "icone": "IconUsersGroup",
     "etapes": [
-      ["LEAD", "Lead entrant / identifié", "PROSPECTION"],
+      ["LEAD", "Lead entrant", "PROSPECTION"],
+      ["LEAD_IDENTIFIE", "Lead identifié (prospection à froid)", "PROSPECTION"],
       ["CONTACTE", "Contacté", "PROSPECTION"],
       ["RDV_PLANIFIE", "RDV planifié", "PROSPECTION"],
       ["QUALIFIE", "Qualifié", "PROSPECTION"],

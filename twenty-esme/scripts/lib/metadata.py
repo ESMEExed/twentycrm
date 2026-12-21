@@ -135,7 +135,7 @@ class Metadata:
         self.refresh()
 
     # -- listes et propriétés ---------------------------------------------------
-    def ensure_options(self, obj_name, field_name, wanted, labels=None) -> None:
+    def ensure_options(self, obj_name, field_name, wanted, labels=None, colors=None) -> None:
         """Ajoute les options manquantes (et renomme les libellés demandés) sans en retirer.
 
         wanted : [(VALEUR, 'Libellé'), ...] dans l'ordre d'affichage souhaité ;
@@ -148,7 +148,7 @@ class Metadata:
         nouvelles, pos = [], 0
         changement = False
         for valeur, libelle in wanted:
-            o = dict(actuelles.get(valeur) or {"value": valeur, "color": COLORS[pos % len(COLORS)]})
+            o = dict(actuelles.get(valeur) or {"value": valeur, "color": (colors or {}).get(valeur) or COLORS[pos % len(COLORS)]})
             if o.get("label") != libelle:
                 changement = True
             if valeur not in actuelles:

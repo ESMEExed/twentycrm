@@ -45,7 +45,7 @@
 
 ---
 
-## INTER_MAIL_1 · Lead entrant / identifié
+## INTER_MAIL_1 · Lead entrant
 
 **Quand :** dès que l'opportunité est créée à l'étape « Lead ».
 **Objet :** Votre demande d'information : {Formation}

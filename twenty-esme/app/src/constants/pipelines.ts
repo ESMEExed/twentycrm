@@ -10,7 +10,12 @@ export const PIPELINES: Record<string, Pipeline> = {
     "etapes": [
       [
         "LEAD",
-        "Lead entrant / identifié",
+        "Lead entrant",
+        "PROSPECTION"
+      ],
+      [
+        "LEAD_IDENTIFIE",
+        "Lead identifié (prospection à froid)",
         "PROSPECTION"
       ],
       [

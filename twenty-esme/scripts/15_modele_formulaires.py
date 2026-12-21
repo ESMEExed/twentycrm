@@ -43,7 +43,8 @@ def build(m: Metadata) -> None:
         ("DEMANDEUR_EMPLOI", "Demandeur d'emploi"), ("SALARIE", "Salarié"), ("INTERIMAIRE", "Intérimaire"),
         ("INDEPENDANT", "Freelance ou indépendant"), ("GERANT", "Gérant"), ("AUTRE", "Autre")])
     m.ensure_options(p, "sourceLead", [
-        ("PROSPECTION_SORTANTE", "Prospection"), ("SITE_WEB", "Site web"), ("OFFRE_EMPLOI", "Offre d'emploi"),
+        ("PROSPECTION_SORTANTE", "Prospection"), ("SITE_WEB", "Site web"), ("DEMANDE_MAIL", "Demande par mail"),
+        ("VISITE_CENTRE", "Visite en centre"), ("OFFRE_EMPLOI", "Offre d'emploi"),
         ("APPEL_OFFRES", "Appel d'offres"), ("RECOMMANDATION", "Recommandation"), ("SALON", "Salon"),
         ("AUTRE", "Autre"), ("BOOKINGS", "Bookings"), ("TELEPHONE_ENTRANT", "Téléphone entrant"),
         ("LINKEDIN", "LinkedIn"), ("IMPORT_GOOGLE_SHEET", "Import Google Sheet"), ("IMPORT_EUDONET", "Import Eudonet")])
