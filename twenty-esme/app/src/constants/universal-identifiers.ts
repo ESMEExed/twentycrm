@@ -75,3 +75,13 @@ export const NOM_AFFAIRE = {
   lfLigneSupprimee: '5cf2a430-e48c-4bbb-831f-be420fd786a0',
   lfRoute: '3bb67cf6-f4ac-4dc6-bd9c-d69f700d527c',
 };
+
+// Mails automatiques : la fonction prépare le mail, le workflow l'envoie depuis la boîte du conseiller
+export const MAILS = {
+  evenement: '993eab46-ab4f-4439-aa0a-33027a13542e',
+  workflow: '6cdd4ce8-2f8d-408d-870d-9e3ff2dfa965',
+  trigger: '94675ad1-a385-48f5-bfbb-adc173ecab55',
+  envoi: 'bf47d56b-d709-4e5a-9874-ece3ad6e924d',
+  lfEssai: '44bc21e4-a4cd-4be2-9686-61a8356e232c',
+  journal: 'b0891af3-ca27-480f-9aa9-ad738139a508',
+};

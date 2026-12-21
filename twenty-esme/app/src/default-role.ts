@@ -15,8 +15,8 @@ export default defineApplicationRole({
     canSoftDeleteAllRecords: true,
     canDestroyAllRecords: false,
   },
-  // Résumé IA des appels (crédits IA de l'espace Twenty)
-  permissionFlagUniversalIdentifiers: [SystemPermissionFlag.AI],
+  // Résumé IA des appels (crédits IA de l'espace Twenty) ; envoi des mails automatiques par workflow
+  permissionFlagUniversalIdentifiers: [SystemPermissionFlag.AI, SystemPermissionFlag.SEND_EMAIL_TOOL],
   canBeAssignedToUsers: false,
   canBeAssignedToApiKeys: false,
 });
