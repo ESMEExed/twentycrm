@@ -6,8 +6,14 @@
 ## Le parcours
 
 **Lead entrant** (site internet, demande par mail, visite en centre)
-1. Le lead arrive → **mail 1** part tout de suite → l'opportunité passe seule en « Contacté ».
-2. Pas de réponse après 3 jours ouvrés → **mail 2** (relance).
+1. Le lead arrive → un premier mail part tout de suite → l'opportunité passe seule en « Contacté ».
+   - **Entreprise** → **mail 1**.
+   - **Particulier demandeur d'emploi** → **mail 1-DE** (financement France Travail).
+   - **Particulier salarié** → **mail 1-SAL** (financement par son employeur).
+   - **Autre particulier** (indépendant, gérant, intérimaire…) → **mail 1-AUT**.
+2. Pas de réponse après 3 jours ouvrés → **mail 2** (entreprise) ou **mail 2-PART** (particulier).
+
+Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut professionnel » de la fiche.
 
 **Lead identifié** (prospection à froid : c'est nous qui avons trouvé le contact)
 1. Le lead est ajouté → **mail 3** part → l'opportunité passe seule en « Contacté ».
@@ -22,7 +28,7 @@
 
 - Aucun mail si le contact est « Ne plus contacter » ou si l'entreprise est « Ne pas prospecter ».
 - Prospection à froid : **uniquement des contacts professionnels** (jamais de particuliers), et chaque mail contient la phrase pour se désinscrire.
-- Un particulier ne reçoit les mails de suivi que s'il a donné son accord (case + date).
+- Un particulier ne reçoit de mail automatique que s'il a donné son accord (case + date). Le formulaire du site doit donc avoir cette case. Sans accord, le conseiller reçoit une tâche « Répondre à la demande » et répond lui-même.
 - Les mails partent du lundi au vendredi, entre 8 h 30 et 10 h, jamais un jour férié.
 - **Mode test** : tant que vous ne l'avez pas levé, les mails ne partent que vers les adresses « TEST ».
 
@@ -47,6 +53,7 @@
 | `{Nb participants}` | Ex. 3 | Opportunité → Participants prévus |
 | `{Montant}` | Ex. 10 800 € | Opportunité → Montant |
 | `{Réf. devis}` | Numéro Queoval | Opportunité → Réf. devis Queoval |
+| `{Statut}` | Demandeur d'emploi, salarié… | Personne → Statut professionnel |
 | `{Lien programme}` | Lien vers la fiche programme | à fournir (une adresse par formation) |
 | `{Lien catalogue}` | Catalogue du domaine qui correspond à l'entreprise | Paramètres (un lien par domaine, voir plus bas) |
 | `{Lien RDV}` | Page de prise de RDV du conseiller (téléphone ou visio) | Fiche conseiller → Lien Bookings |
@@ -111,6 +118,136 @@
 >
 > **Vous préparez votre plan de développement des compétences ?**
 > Notre simulateur vous aide à estimer vos besoins de formation et leur financement en quelques minutes : {Lien simulateur}
+>
+> Bien cordialement,
+> {Conseiller}
+> {Tél. conseiller}
+
+## INTER_MAIL_1_DE · Lead entrant particulier, demandeur d'emploi
+
+**Quand :** dès que la demande arrive, si le contact est un particulier demandeur d'emploi (et a donné son accord). Puis passage automatique en « Contacté ».
+**Objet :** {Formation} : votre demande et le financement par France Travail
+
+> Bonjour {Civilité} {Nom},
+>
+> Merci pour votre intérêt pour la formation **{Formation}** ({Code formation}). Je suis {Conseiller}, conseiller formation chez ESME Executive Education, et je vous accompagne dans votre projet.
+>
+> **La formation en bref**
+> - Durée : {Durée}
+> - Format : en présentiel, en petit groupe de 12 personnes maximum
+> - Lieux : Paris et Lyon
+> - Programme détaillé : {Lien programme}
+>
+> **Les prochaines sessions**
+> {Prochaines sessions}
+>
+> **Bonne nouvelle : votre formation peut être financée**
+> En tant que demandeur d'emploi, votre formation peut être prise en charge par **France Travail** (ex-Pôle emploi), sous conditions. Voici comment faire :
+> - parlez de votre projet à votre conseiller France Travail ;
+> - je vous envoie le devis et le programme à lui transmettre ;
+> - la demande doit être acceptée **avant** le début de la formation : mieux vaut s'y prendre tôt.
+>
+> [si CPF] Vous pouvez aussi utiliser votre Compte personnel de formation (CPF), seul ou en complément.
+>
+> **La suite**
+> Je vous propose un échange de 15 minutes, par téléphone ou en visio, pour faire le point sur votre projet et préparer votre dossier de financement ensemble.
+>
+> 👉 **Choisir un créneau : {Lien RDV}**
+>
+> Bien cordialement,
+> {Conseiller}
+> Conseiller formation, ESME Executive Education
+> {Tél. conseiller}
+
+## INTER_MAIL_1_SAL · Lead entrant particulier, salarié
+
+**Quand :** dès que la demande arrive, si le contact est un particulier salarié (et a donné son accord). Puis passage automatique en « Contacté ».
+**Objet :** {Formation} : votre demande et son financement par votre entreprise
+
+> Bonjour {Civilité} {Nom},
+>
+> Merci pour votre intérêt pour la formation **{Formation}** ({Code formation}). Je suis {Conseiller}, conseiller formation chez ESME Executive Education, et je vous accompagne dans votre projet.
+>
+> **La formation en bref**
+> - Durée : {Durée}
+> - Format : en présentiel, en petit groupe de 12 personnes maximum
+> - Lieux : Paris et Lyon
+> - Tarif : {Prix inter} HT
+> - Programme détaillé : {Lien programme}
+>
+> **Les prochaines sessions**
+> {Prochaines sessions}
+>
+> **Votre formation peut être financée par votre entreprise**
+> En tant que salarié(e), votre employeur peut prendre en charge votre formation dans le cadre de son plan de développement des compétences, avec l'aide de son OPCO. Pour en faire la demande :
+> - parlez-en à votre manager ou à votre service RH ;
+> - je peux vous préparer un devis et le programme à leur transmettre ;
+> - si besoin, je peux échanger directement avec votre service RH.
+>
+> [si CPF] Vous pouvez aussi utiliser votre Compte personnel de formation (CPF), seul ou en complément.
+>
+> **La suite**
+> Je vous propose un échange de 15 minutes, par téléphone ou en visio, pour faire le point sur votre projet et préparer la demande à votre employeur.
+>
+> 👉 **Choisir un créneau : {Lien RDV}**
+>
+> Bien cordialement,
+> {Conseiller}
+> Conseiller formation, ESME Executive Education
+> {Tél. conseiller}
+
+## INTER_MAIL_1_AUT · Lead entrant particulier, autre situation
+
+**Quand :** dès que la demande arrive, si le contact est un particulier indépendant, gérant, intérimaire ou autre (et a donné son accord). Puis passage automatique en « Contacté ».
+**Objet :** {Formation} : votre demande et les solutions de financement
+
+> Bonjour {Civilité} {Nom},
+>
+> Merci pour votre intérêt pour la formation **{Formation}** ({Code formation}). Je suis {Conseiller}, conseiller formation chez ESME Executive Education, et je vous accompagne dans votre projet.
+>
+> **La formation en bref**
+> - Durée : {Durée}
+> - Format : en présentiel, en petit groupe de 12 personnes maximum
+> - Lieux : Paris et Lyon
+> - Tarif : {Prix inter} HT
+> - Programme détaillé : {Lien programme}
+>
+> **Les prochaines sessions**
+> {Prochaines sessions}
+>
+> **Des solutions de financement existent**
+> Selon votre situation, votre formation peut être financée de différentes façons :
+> - indépendant ou gérant : par le fonds d'assurance formation auquel vous cotisez ;
+> - intérimaire : par les dispositifs de formation de l'intérim, via votre agence ;
+> [si CPF] - dans tous les cas : par votre Compte personnel de formation (CPF).
+>
+> Je vous aide à trouver la solution adaptée et à monter votre dossier.
+>
+> 👉 **Choisir un créneau : {Lien RDV}**
+>
+> Bien cordialement,
+> {Conseiller}
+> Conseiller formation, ESME Executive Education
+> {Tél. conseiller}
+
+## INTER_MAIL_2_PART · Relance lead entrant particulier
+
+**Quand :** 3 jours ouvrés après le mail 1-DE, 1-SAL ou 1-AUT, si l'opportunité est toujours en « Contacté ».
+**Objet :** Votre projet de formation {Code formation} : où en êtes-vous ?
+
+> Bonjour {Civilité} {Nom},
+>
+> Je reviens vers vous suite à votre demande concernant la formation **{Formation}**.
+>
+> Avez-vous pu consulter le programme ? Je peux vous aider à :
+> - vérifier que la formation correspond à votre projet ;
+> - choisir la session la plus adaptée ;
+> - monter votre dossier de financement.
+>
+> Les groupes étant limités à 12 personnes, voici les prochaines sessions :
+> {Prochaines sessions}
+>
+> 👉 **Choisir un créneau pour en parler : {Lien RDV}**
 >
 > Bien cordialement,
 > {Conseiller}
@@ -420,6 +557,14 @@ Il est placé là où le contact réfléchit à ses besoins, sans action urgente
 - mail 13 (fin de formation) et mail 14 (perdu) : il aide à préparer la suite.
 
 Il n'est **pas** dans les mails 1 et 3 : un premier mail doit avoir un seul objectif clair, prendre rendez-vous.
+
+## Les lignes « [si CPF] »
+
+Elles n'apparaissent que si la formation est cochée « Éligible CPF » dans Twenty. Sinon, elles sont retirées du mail.
+
+## À noter
+
+Les mails 6 à 14 (RDV, devis, financement…) sont écrits pour les entreprises. Pour les particuliers, il faudra des versions adaptées (pas d'OPCO, financement France Travail, employeur ou CPF). Je peux les écrire ensuite.
 
 ## À compléter par vous
 

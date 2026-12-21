@@ -24,8 +24,18 @@ EXEMPLE = {
     "Lien RDV": "[lien de prise de RDV du conseiller]", "Lien simulateur": "[lien du simulateur]",
 }
 
+# Exemple « particulier » pour les mails *_DE, *_SAL, *_AUT, *_PART
+PARTICULIERS = {
+    "DE": {"Civilité": "Monsieur", "Prénom": "Karim", "Nom": "Benali (TEST)", "Entreprise": "particulier, demandeur d'emploi"},
+    "SAL": {"Civilité": "Madame", "Prénom": "Julie", "Nom": "Martin (TEST)", "Entreprise": "particulier, salariée"},
+    "AUT": {"Civilité": "Monsieur", "Prénom": "Paul", "Nom": "Leroy (TEST)", "Entreprise": "particulier, indépendant"},
+    "PART": {"Civilité": "Monsieur", "Prénom": "Karim", "Nom": "Benali (TEST)", "Entreprise": "particulier, demandeur d'emploi"},
+}
+ELIGIBLE_CPF = False  # HT 300 n'est pas éligible au CPF : les lignes [si CPF] sont retirées
+VALEURS = dict(EXEMPLE)
+
 def remplir(t):
-    return re.sub(r"\{([^}]+)\}", lambda m: EXEMPLE.get(m.group(1), m.group(0)), t)
+    return re.sub(r"\{([^}]+)\}", lambda m: VALEURS.get(m.group(1), m.group(0)), t)
 
 def md_inline(t):
     t = html.escape(t)
@@ -38,6 +48,8 @@ def corps_html(lignes):
         if para: out.append("<p>" + "<br>".join(para) + "</p>"); para.clear()
     def flush_liste():
         if liste: out.append("<ul>" + "".join(f"<li>{x}</li>" for x in liste) + "</ul>"); liste.clear()
+    lignes = [l for l in lignes if ELIGIBLE_CPF or not l.startswith("[si CPF]")]
+    lignes = [l.replace("[si CPF] ", "") for l in lignes]
     lignes = [x for l in lignes for x in remplir(l).split("\n")]
     for l in lignes:
         if not l.strip():
@@ -87,6 +99,9 @@ def main():
     mails = lire_mails()
     blocs = []
     for code, etape, quand, objet, corps in mails:
+        VALEURS.clear(); VALEURS.update(EXEMPLE)
+        suffixe = code.rsplit("_", 1)[-1]
+        VALEURS.update(PARTICULIERS.get(suffixe, {}))
         blocs.append(f"""<div class="mail">
 <div class="bandeau"><b>{html.escape(code)}</b> · étape « {html.escape(etape)} » · {html.escape(quand)}</div>
 <div class="entete">
