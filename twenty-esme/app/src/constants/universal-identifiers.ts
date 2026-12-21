@@ -49,3 +49,7 @@ export const FORMULAIRE_CONTACT = {
   cmdEntrepriseFiche: 'a137cf7d-2f0a-4df0-8c40-edf4a1f88527',
   cmdGlobal: 'd57ccabd-9ea9-476a-9dc4-d7601d96b13a',
 };
+
+// Garde : un contact déjà rattaché à une entreprise n'est pas déplacé par le workflow
+// d'exemple « Create company when adding a new person » (laissé actif à la demande d'ESME).
+export const LF_PERSONNE_ENTREPRISE_PROTEGEE = '74cdb1e6-e769-4351-8c3d-c648191fa82c';

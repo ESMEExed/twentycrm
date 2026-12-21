@@ -187,7 +187,8 @@ La fiche, la liste et le formulaire « + Nouveau » n'affichent que : SIRET, sec
 année de l'effectif, taille, adresse (+ « Ne pas prospecter » sur la fiche), puis les blocs
 **Contacts** et **Affaires**. Les autres champs sont **masqués, pas supprimés** : leurs données restent.
 
-### À faire à l'écran (impossible avec la clé API)
-Désactiver le workflow d'exemple de Twenty **« Create company when adding a new person »**
-(Paramètres → Workflows). Il crée une entreprise à partir du domaine du mail (ex. « gmail.com ») et y
-déplace le contact, même quand le contact a déjà son entreprise.
+### Workflow « Create company when adding a new person » (laissé actif, choix d'ESME)
+Ce workflow de Twenty crée une entreprise à partir du domaine du mail (ex. « gmail.com ») et y rattache
+le contact. La fonction `personne-entreprise-protegee` remet l'entreprise d'origine quand le contact en
+avait déjà une : il reste donc dans la bonne entreprise. L'entreprise créée par le workflow, elle, reste
+dans la liste (rien n'est supprimé automatiquement).
