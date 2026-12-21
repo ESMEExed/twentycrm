@@ -71,9 +71,8 @@ def main() -> int:
             gql(tw, "mutation($i:CreateViewFilterInput!){ createViewFilter(input:$i){ id } }", {"i": {
                 "viewId": view_id, "fieldMetadataId": fid["dispositif"], "operand": "IS",
                 "value": json.dumps([disp])}})
-            for i, (val, _l, _ph) in enumerate(cfg["etapes"]):
-                gql(tw, "mutation($i:CreateViewGroupInput!){ createViewGroup(input:$i){ id } }", {"i": {
-                    "viewId": view_id, "fieldValue": val, "position": i, "isVisible": True}})
+            # Les colonnes (une par étape) sont créées automatiquement par Twenty avec la vue :
+            # ne pas les recréer, sinon chaque étape apparaît deux fois.
             for i, fname in enumerate(CARD_FIELDS):
                 if fname in fid:
                     gql(tw, "mutation($i:CreateViewFieldInput!){ createViewField(input:$i){ id } }", {"i": {
