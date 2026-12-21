@@ -21,6 +21,13 @@ PARAMS = [
     ("APPELS_CRENEAUX", None, "10:00-11:30,14:00-16:30", "TOUS", "Créneaux des tâches d'appel ; ni lundi matin ni vendredi après-midi"),
     ("MODE_TEST", 1, None, "TOUS", "1 = envois limités aux destinataires de LISTE_BLANCHE_TEST ; 0 = production"),
     ("LISTE_BLANCHE_TEST", None, "", "TOUS", "Adresses de test autorisées (séparées par des virgules)"),
+    ("LIEN_CATALOGUE_GENERAL", None, "", "TOUS", "Lien du catalogue général (mails)"),
+    ("LIEN_CATALOGUE_ENERGIES_SERVICES", None, "", "TOUS", "Lien du catalogue Énergies & services (mails)"),
+    ("LIEN_CATALOGUE_INDUSTRIE", None, "", "TOUS", "Lien du catalogue Industrie (mails)"),
+    ("LIEN_CATALOGUE_NUMERIQUE", None, "", "TOUS", "Lien du catalogue Numérique (mails)"),
+    ("LIEN_CATALOGUE_MANAGEMENT_TRANSFORMATION", None, "", "TOUS", "Lien du catalogue Management de la transformation (mails)"),
+    ("LIEN_SIMULATEUR_PDC", None, "", "TOUS", "Lien du simulateur de plan de développement des compétences (mails)"),
+    ("LIEN_QUESTIONNAIRE_SATISFACTION", None, "", "TOUS", "Lien du questionnaire de satisfaction (mail fin de formation)"),
 ]
 
 

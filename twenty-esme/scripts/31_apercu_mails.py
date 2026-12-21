@@ -17,7 +17,11 @@ EXEMPLE = {
     "Lieu": "Paris", "Salle": "[salle à préciser]", "Créneau": "journée",
     "Formateur": "[formateur à préciser]", "Nb participants": "3", "Montant": "10 800 €",
     "Réf. devis": "DEV-TEST-0001", "Conseiller": "Yousra Ouaaddi",
-    "Tél. conseiller": "[téléphone du conseiller]",
+    "Tél. conseiller": "[téléphone du conseiller]", "Poste": "Responsable maintenance",
+    "Secteur": "Production d'électricité",
+    "Prochaines sessions": "- Paris : du 31 mai au 3 juin 2027 (12 places)\n- Lyon : du 30 novembre au 3 décembre 2027 (12 places)\n- Paris : du 14 au 17 décembre 2027 (12 places)",
+    "Lien programme": "[lien du programme]", "Lien catalogue": "[lien du catalogue Énergies & services]",
+    "Lien RDV": "[lien de prise de RDV du conseiller]", "Lien simulateur": "[lien du simulateur]",
 }
 
 def remplir(t):
@@ -34,6 +38,7 @@ def corps_html(lignes):
         if para: out.append("<p>" + "<br>".join(para) + "</p>"); para.clear()
     def flush_liste():
         if liste: out.append("<ul>" + "".join(f"<li>{x}</li>" for x in liste) + "</ul>"); liste.clear()
+    lignes = [x for l in lignes for x in remplir(l).split("\n")]
     for l in lignes:
         if not l.strip():
             flush_para(); flush_liste()
@@ -50,11 +55,9 @@ def lire_mails():
     i = 0
     while i < len(lignes):
         l = lignes[i]
-        m = re.match(r"## (INTER_MAIL_\d+) · (.+)", l)
+        m = re.match(r"## ([A-Z0-9_]+) · (.+)", l)
         if m: etape = (m.group(1), m.group(2))
         if l.startswith("**Quand :**"): quand = l.split(":**", 1)[1].strip()
-        if l.startswith("**Relance proposée (INTER_MAIL_5B) :**"):
-            etape = ("INTER_MAIL_5B", "Relance du devis"); quand = l.split(":**", 1)[1].strip()
         if l.startswith("**Objet :**") and etape:
             objet = l.split(":**", 1)[1].strip()
             j = i + 1
@@ -87,7 +90,7 @@ def main():
         blocs.append(f"""<div class="mail">
 <div class="bandeau"><b>{html.escape(code)}</b> · étape « {html.escape(etape)} » · {html.escape(quand)}</div>
 <div class="entete">
-<div><span class="lbl">De :</span> {html.escape(EXEMPLE['Conseiller'])} (boîte du conseiller)<span class="brouillon">Brouillon</span></div>
+<div><span class="lbl">De :</span> {html.escape(EXEMPLE['Conseiller'])} (boîte du conseiller)<span class="brouillon">Envoi automatique</span></div>
 <div><span class="lbl">À :</span> {html.escape(EXEMPLE['Prénom'])} {html.escape(EXEMPLE['Nom'])} · {html.escape(EXEMPLE['Entreprise'])}</div>
 <div class="objet">{md_inline(remplir(objet))}</div>
 </div>
@@ -97,7 +100,7 @@ def main():
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Aperçu des mails – Pipeline Inter</title>
 <style>{CSS}</style></head><body>
 <h1>Aperçu des mails – Pipeline Inter</h1>
-<p class="intro">Exemple fictif : Madame Alice Durand (TEST), entreprise TEST Formulaire SARL, 3 participants à la formation HT 300, session à Paris du 14 au 17 décembre 2027. Les textes entre crochets [ ] sont des informations encore vides dans la fiche. Aucun mail n'a été envoyé.</p>
+<p class="intro">Exemple fictif : Madame Alice Durand (TEST), responsable maintenance, entreprise TEST Formulaire SARL, 3 participants à la formation HT 300, session à Paris du 14 au 17 décembre 2027. Les textes entre crochets [ ] sont des informations encore vides dans la fiche. Aucun mail n'a été envoyé.</p>
 {''.join(blocs)}
 </body></html>"""
     OUT.write_text(page, encoding="utf-8")
