@@ -63,7 +63,7 @@ class Metadata:
 
     # -- champs ---------------------------------------------------------------
     def ensure_field(self, obj_name, name, ftype, label, *, options=None, default=None,
-                     description="", icon=None, formula=None) -> None:
+                     description="", icon=None, formula=None, settings=None) -> None:
         if obj_name not in self.objects and self.dry:
             self.log.append(f"+ champ {obj_name}.{name} ({ftype})")
             return
@@ -89,6 +89,8 @@ class Metadata:
             body["defaultValue"] = default
         if formula:
             body["formula"] = formula
+        if settings:
+            body["settings"] = settings
         created = self.tw.post("/rest/metadata/fields", body)
         self._append_field(obj_name, created)
 

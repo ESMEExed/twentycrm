@@ -55,13 +55,13 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 | `{Réf. devis}` | Numéro Queoval | Opportunité → Réf. devis Queoval |
 | `{Financeur}` | France Travail / votre employeur / votre fonds de formation | Selon le statut professionnel du particulier |
 | `{Statut}` | Demandeur d'emploi, salarié… | Personne → Statut professionnel |
-| `{Lien programme}` | Lien vers la fiche programme | à fournir (une adresse par formation) |
+| `{Lien programme}` | Lien vers la page du programme. S'il n'y a pas de lien, le PDF du programme est joint au mail | Formation → Lien du programme, sinon Formation → Fiche programme (PDF) |
 | `{Lien catalogue}` | Catalogue du domaine qui correspond à l'entreprise | Paramètres (un lien par domaine, voir plus bas) |
-| `{Lien RDV}` | Page de prise de RDV du conseiller (téléphone ou visio) | Fiche conseiller → Lien Bookings |
+| `{Lien RDV}` | Page de prise de RDV du conseiller (téléphone ou visio) | Fiche conseiller → Lien Bookings (Microsoft Bookings) |
 | `{Lien simulateur}` | Simulateur de plan de développement des compétences | Paramètres → LIEN_SIMULATEUR_PDC |
 | `{Conseiller}` | Prénom Nom du conseiller ou de la conseillère | Opportunité → Porteur |
-| `{Fonction}` / `{fonction}` | « Conseillère formation » ou « Conseiller formation » (avec ou sans majuscule) | Fiche conseiller → Fonction (à remplir pour chacun) |
-| `{Tél. conseiller}` | Téléphone du conseiller | Fiche conseiller |
+| `{Fonction}` / `{fonction}` | « Conseillère formation » ou « Conseiller formation » (avec ou sans majuscule) | Fiche conseiller → Fonction (signature des mails) |
+| `{Tél. conseiller}` | Téléphone du conseiller | Fiche conseiller → Téléphone |
 
 ---
 
@@ -812,9 +812,8 @@ Elles n'apparaissent que si la formation est cochée « Éligible CPF » dans Tw
 
 ## À compléter par vous
 
-1. Le lien du programme de chaque formation ({Lien programme}).
+1. Pour chaque formation : le lien de sa page programme, ou son PDF (fiche Formation → « Lien du programme » ou « Fiche programme (PDF) »).
 2. Les 5 liens de catalogue (tableau ci-dessus).
-3. Le lien Bookings de chaque conseiller (fiche conseiller).
+3. Dans chaque fiche conseiller : le lien Bookings, la fonction et le téléphone.
 4. Le lien du simulateur de plan de développement des compétences.
-5. Le téléphone de chaque conseiller.
-6. Le lien du questionnaire de satisfaction (mail 13).
+5. Le lien du questionnaire de satisfaction (mail 13), dans Paramètres → LIEN_QUESTIONNAIRE_SATISFACTION.
