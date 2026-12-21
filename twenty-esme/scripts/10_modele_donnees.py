@@ -128,6 +128,17 @@ def build(m: Metadata) -> None:
     m.ensure_field(f, "prixInter", "CURRENCY", "Prix inter affiché", icon="IconCurrencyEuro")
     m.ensure_field(f, "codeRsRncp", "TEXT", "Code RS / RNCP", icon="IconCertificate")
     m.ensure_field(f, "eligibleCpf", "BOOLEAN", "Éligible CPF", default=False, icon="IconWallet")
+    # Grille Tarifs 2027 (document interne du 17/12/2026)
+    m.ensure_field(f, "niveauOffre", "SELECT", "Niveau d'offre", icon="IconCrown",
+                   options=opts(("STANDARD", "Standard"), ("PREMIUM", "Premium")))
+    m.ensure_field(f, "tarifIntra", "CURRENCY", "Tarif intra (session, ≤ 12 pers.)", icon="IconCurrencyEuro")
+    m.ensure_field(f, "ouvertInter", "BOOLEAN", "Ouverte en inter", default=True, icon="IconUsersGroup")
+    m.ensure_field(f, "seuilRentabiliteInter", "NUMBER", "Seuil de rentabilité inter (pers.)", icon="IconChartLine")
+    m.ensure_field(f, "seuilOuvertureInter", "NUMBER", "Seuil d'ouverture inter (pers.)", icon="IconLock",
+                   description="Minimum d'inscrits pour ouvrir une session inter (strict)")
+    m.ensure_field(f, "coutMaxFormateurJour", "CURRENCY", "Coût max. formateur / jour", icon="IconCash",
+                   description="Interne : plafond de rémunération journalière de l'intervenant")
+    m.ensure_field(f, "dureeJours", "NUMBER", "Durée (jours)", icon="IconCalendar")
 
     # ---------------------------------------------------------------- Sessions
     s = "sessionFormation"

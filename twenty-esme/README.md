@@ -29,6 +29,7 @@ Secrets : uniquement dans `.env` (ignoré par Git) ou en secret réseau de la se
 | `scripts/00_etat_des_lieux.py` | Version, objets, champs, volumes, membres | Non (lecture seule) |
 | `scripts/10_modele_donnees.py` | Objets et champs de la phase 1 (`--dry-run` pour simuler) | Oui, crée ce qui manque, ne supprime rien |
 | `scripts/11_supprimer_demo.py` | Met à la corbeille les données de démo Twenty (liste figée) | Oui (suppression douce) |
+| `scripts/12_import_catalogue.py` | Importe / met à jour les 52 formations de `config/catalogue_2027.csv` (Tarifs 2027) | Oui, rapprochement par code |
 | `scripts/20_pipelines.py` | Champs d'étape, vues Kanban, menu, à partir de `config/pipelines.json` | Oui, crée ce qui manque |
 | `scripts/90_donnees_test.py` | Affaires fictives « TEST » (champ Donnée de test coché) | Oui |
 | `app/` | Application Twenty : workflows, fonctions, agents (`twenty app apply`) | Oui |

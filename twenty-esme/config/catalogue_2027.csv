@@ -1,0 +1,53 @@
+code;intitule;jours;niveau;tarif_intra;tarif_inter;seuil_rentabilite;seuil_ouverture;cout_max_formateur;domaine
+CYB 100;Pilotez la cybersécurité au niveau stratégique;1;STANDARD;2300;700;3;5;1200;NUMERIQUE
+CYB 110;Agir en situation de cyber crise;1;PREMIUM;2600;900;3;5;1500;NUMERIQUE
+CYB 300;Sensibilisation à la cybersécurité en entreprise;1;STANDARD;2300;700;3;5;1200;NUMERIQUE
+CYB 400;Protéger les infrastructures et les systèmes industriels;2;STANDARD;5200;1400;4;5;1500;NUMERIQUE
+DATAC 200;Concevez les installations énergétiques d'un Datacenter;2;PREMIUM;5200;1800;3;5;1500;ENERGIES_SERVICES
+DL 100;Intégrez la Découpe Laser CO2 dans vos processus de création produit;1;STANDARD;2300;700;4;5;1200;INDUSTRIE
+ENR 100;360° sur les modèles de production d'énergies renouvelables;2;STANDARD;4600;1400;4;5;1200;ENERGIES_SERVICES
+ENRJ 200;Maîtrisez l'optimisation énergétique des bâtiments;2;STANDARD;4600;1400;4;5;1200;ENERGIES_SERVICES
+ENRJ 210;Concevez un système énergétique performant pour le bâtiment;2;STANDARD;4600;1400;4;5;1200;ENERGIES_SERVICES
+ENRJ 300;Optimiser la performance énergétique des installations industrielles;2;STANDARD;5200;1400;4;5;1500;ENERGIES_SERVICES
+FA 400;Design for additive manufacturing;2;PREMIUM;5200;1800;3;5;1500;INDUSTRIE
+FA 410;Intégrer la Fabrication Additive dans vos processus de création produit;1;STANDARD;2300;700;4;5;1200;INDUSTRIE
+FA 420;Numérisation 3D & Fabrication Additive;1;STANDARD;2300;700;4;5;1200;INDUSTRIE
+HT 100;Maîtrisez les ouvrages de distribution publique BT et HTA;3;PREMIUM;7800;2700;3;5;1500;ENERGIES_SERVICES
+HT 200;Concevez des installations électriques HTA et BT;3;PREMIUM;7800;2700;3;5;1500;ENERGIES_SERVICES
+HT 300;Maîtrisez l'environnement des postes HTB;4;PREMIUM;10400;3600;3;5;1500;ENERGIES_SERVICES
+IA 100;Concevez votre stratégie IA : de la décision à la feuille de route;1;PREMIUM;2600;900;3;5;1500;NUMERIQUE
+IA 110;Manager une équipe hybride à l'ère de l'IA;2;STANDARD;5200;1400;4;5;1500;NUMERIQUE
+IA 200;Consultations/Appels d'offre : analysez un DCE avec l'IA;1;STANDARD;2300;700;4;5;1200;NUMERIQUE
+IA 300;Exploitez pleinement l'IA générative grâce au prompt engineering;0.5;STANDARD;1150;350;4;5;1200;NUMERIQUE
+IA 310;Renforcez votre prospection commerciale avec l'IA;1;STANDARD;2300;700;4;5;1200;NUMERIQUE
+IA 400;Entreprises du BTP : découvrez ce que l'IA peut changer pour vous;0.5;STANDARD;1150;350;4;5;1200;NUMERIQUE
+IA 410;Augmentez la productivité de vos chantiers grâce à l'IA;0.5;STANDARD;1150;350;4;5;1200;NUMERIQUE
+IA 420;Intégrez l'IA dans vos processus métiers quotidiens;1;STANDARD;2300;700;4;5;1200;NUMERIQUE
+IND 100;Intégrer l'intelligence artificielle dans les opérations industrielles;2;STANDARD;5200;1400;4;5;1500;INDUSTRIE
+INTR 100;Parcours Ingénieur Intrapreneur : de l'expertise technique à une maîtrise des enjeux business;10;PREMIUM;26000;9000;3;5;1500;MANAGEMENT_TRANSFORMATION
+INTR 110;Ingénieur intrapreneur : Construire une stratégie cohérente;2;PREMIUM;5200;1800;3;5;1500;MANAGEMENT_TRANSFORMATION
+INTR 120;Ingénieur Intrapreneur : Décider en toutes circonstances;2;PREMIUM;5200;1800;4;5;1500;MANAGEMENT_TRANSFORMATION
+INTR 130;Ingénieur Intrapreneur : Décrypter l'humain pour manager;2;PREMIUM;5200;1800;3;5;1500;MANAGEMENT_TRANSFORMATION
+INTR 140;Ingénieur Intrapreneur : Adopter une posture adaptée;2;PREMIUM;5200;1800;3;5;1500;MANAGEMENT_TRANSFORMATION
+INTR 150;Ingénieur Intrapreneur : Conduire les changements au succès;2;PREMIUM;5200;1800;3;5;1500;MANAGEMENT_TRANSFORMATION
+LEAD 100;Clés relationnelles & situationnelles pour atteindre la performance collective;2;STANDARD;4600;;;;1200;MANAGEMENT_TRANSFORMATION
+LEAD 200;Développer son leadership;2;STANDARD;4600;1400;4;5;1200;MANAGEMENT_TRANSFORMATION
+LEAD 300;Prospective, vision stratégique & agilité décisionnelle;3;PREMIUM;7800;2700;4;5;1500;MANAGEMENT_TRANSFORMATION
+PROJ 100;Les fondamentaux du management de projets complexes;4;STANDARD;9200;2800;4;5;1200;MANAGEMENT_TRANSFORMATION
+PROJ 110;Manager des projets industriels complexes;2;STANDARD;5200;1400;4;5;1500;MANAGEMENT_TRANSFORMATION
+PROJ 210;Facilitez la prise de décision dans les projets complexes;1;STANDARD;2300;700;4;5;1200;MANAGEMENT_TRANSFORMATION
+PROJ 220;Executive Boot Camp : simulations de projets complexes;2;PREMIUM;5200;1800;3;5;1500;MANAGEMENT_TRANSFORMATION
+PROJ 230;Fondamentaux du Contract Management;2;STANDARD;4600;1400;4;5;1200;MANAGEMENT_TRANSFORMATION
+PROJ 240;Executive Bootcamp : savoir négocier un marché sous pression;1;PREMIUM;2600;900;3;5;1500;MANAGEMENT_TRANSFORMATION
+PROJ 250;Pilotez efficacement les acteurs d'un projet de construction;2;STANDARD;4600;1400;4;5;1200;MANAGEMENT_TRANSFORMATION
+PV 100;Étude, dimensionnement et conception des installations photovoltaïques;3;STANDARD;6900;2100;4;5;1200;ENERGIES_SERVICES
+PV 110;Photovoltaïque : performance, maintenance et maîtrise des risques;1;STANDARD;2300;700;4;5;1200;ENERGIES_SERVICES
+PV 250;Maîtrise des risques de financement et d'assurance des installations photovoltaïques;1;STANDARD;2300;;;;1200;ENERGIES_SERVICES
+SGRID 100;Smart Grids : construire les réseaux de demain;1;STANDARD;2300;700;4;5;1200;ENERGIES_SERVICES
+SOFT 100;Cohésion intergénérationnelle : faire des différences générationnelles une force collective;1;STANDARD;2300;;;;1200;MANAGEMENT_TRANSFORMATION
+SOFT 110;Prendre la parole en public : l'expérience théâtrale au service de l'impact professionnel;2;STANDARD;4600;1400;4;5;1200;MANAGEMENT_TRANSFORMATION
+SOFT 300;La communication au service du changement;2;STANDARD;4600;;;;1200;MANAGEMENT_TRANSFORMATION
+STK 100;Le stockage d'énergie : un nouveau relais de croissance;2;PREMIUM;5200;1800;3;5;1500;ENERGIES_SERVICES
+STRA 100;Créez votre vision business et votre plan d'action;2;PREMIUM;5200;;;;1500;MANAGEMENT_TRANSFORMATION
+STRA 101;Partagez votre vision avec votre CoDir pour coconstruire un plan d'action opérationnel;4;PREMIUM;10400;;;;1500;MANAGEMENT_TRANSFORMATION
+STRA 110;Créez un plan d'action immédiat sur un sujet critique;4;PREMIUM;10400;;;;1500;MANAGEMENT_TRANSFORMATION
