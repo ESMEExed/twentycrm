@@ -6,8 +6,11 @@ Scripts versionnés et relançables pour paramétrer l'espace Twenty `esme-execu
 
 | Phase | État |
 |---|---|
-| 0. État des lieux | Fait : `docs/phase0_rapport.md`. En attente de validation. |
-| 1 à 6 | Non commencées (feu vert requis) |
+| 0. État des lieux | Fait et validé (`docs/phase0_rapport.md`) |
+| Workflow de test | Installé via l'application `app/` ; à lancer depuis Twenty (Cmd+K) |
+| 1. Modèle de données | Fait : 6 objets, ~120 champs et relations ; démo supprimée (corbeille) |
+| 2. Pipelines | Fait : 5 champs d'étape, 5 vues Kanban, dossier de menu « Pipelines » |
+| 3 à 6 | À faire |
 
 ## Installation
 
@@ -23,7 +26,12 @@ Secrets : uniquement dans `.env` (ignoré par Git) ou en secret réseau de la se
 
 | Script | Rôle | Écrit dans Twenty ? |
 |---|---|---|
-| `scripts/00_etat_des_lieux.py` | Version, objets, champs, volumes, workflows, membres, comptes mail | Non (lecture seule) |
+| `scripts/00_etat_des_lieux.py` | Version, objets, champs, volumes, membres | Non (lecture seule) |
+| `scripts/10_modele_donnees.py` | Objets et champs de la phase 1 (`--dry-run` pour simuler) | Oui, crée ce qui manque, ne supprime rien |
+| `scripts/11_supprimer_demo.py` | Met à la corbeille les données de démo Twenty (liste figée) | Oui (suppression douce) |
+| `scripts/20_pipelines.py` | Champs d'étape, vues Kanban, menu, à partir de `config/pipelines.json` | Oui, crée ce qui manque |
+| `scripts/90_donnees_test.py` | Affaires fictives « TEST » (champ Donnée de test coché) | Oui |
+| `app/` | Application Twenty : workflows, fonctions, agents (`twenty app apply`) | Oui |
 
 Sorties dans `out/` (non versionné : peut contenir des données personnelles).
 
@@ -36,3 +44,27 @@ Sorties dans `out/` (non versionné : peut contenir des données personnelles).
 
 - Twenty Cloud v2.74.0, offre Pro, 1 membre, données de démo uniquement.
 - Les workflows ne sont **pas** accessibles par clé API : ils seront livrés sous forme d'application Twenty (`twenty app apply`), voir `docs/phase0_rapport.md` §5.
+
+## Comment ajouter une étape à un pipeline
+
+1. Ajouter la ligne `[VALEUR, "Libellé", PHASE_GLOBALE]` dans `config/pipelines.json`.
+2. Pour l'instant, ajouter aussi l'option au champ dans Paramètres → Modèle de données → Opportunités : le script ne modifie pas un champ qui existe déjà.
+
+## Déployer l'application (workflows)
+
+```bash
+cd twenty-esme/app
+yarn install
+twenty auth login --with-token --url https://api.twenty.com --name esme --use   # clé API sur l'entrée standard
+twenty app plan     # aperçu
+twenty app apply    # installation
+```
+
+Nécessite Node.js 24.5 ou plus récent. Chacun utilise **sa propre clé API**. Une seule personne à la fois lance les scripts qui écrivent dans Twenty.
+
+## Choix techniques
+
+- Conseiller attribué = champ natif « Responsable » (owner) des Opportunités ; pris en charge par = « Responsable du compte » (accountOwner) des Entreprises.
+- Le champ natif « Stage » n'est pas utilisé : la « Phase globale » est un champ dédié, alimenté par workflow.
+- Le champ « Rôle » des personnes s'appelle `rolesContact` (`roles` est un nom réservé par Twenty).
+- Appels : objets natifs `call` / `callRecording`.
