@@ -1,0 +1,107 @@
+"""Génère un aperçu HTML des mails d'un pipeline, remplis avec un exemple fictif.
+Usage : python3 scripts/31_apercu_mails.py  -> docs/apercus/mails_inter.html
+Les textes viennent de docs/mails_inter_proposition.md (source unique)."""
+import html, re, pathlib
+
+RACINE = pathlib.Path(__file__).resolve().parent.parent
+SRC = RACINE / "docs/mails_inter_proposition.md"
+OUT = RACINE / "docs/apercus/mails_inter.html"
+
+# Exemple fictif (contact TEST) + données réelles du catalogue (HT 300, session Paris)
+EXEMPLE = {
+    "Civilité": "Madame", "Prénom": "Alice", "Nom": "Durand (TEST)",
+    "Entreprise": "TEST Formulaire SARL", "OPCO": "OPCO 2i",
+    "Formation": "Maîtrisez l'environnement des postes HTB", "Code formation": "HT 300",
+    "Durée": "4 jours (28 h)", "Prix inter": "3 600 €",
+    "Date début": "mardi 14 décembre 2027", "Date fin": "vendredi 17 décembre 2027",
+    "Lieu": "Paris", "Salle": "[salle à préciser]", "Créneau": "journée",
+    "Formateur": "[formateur à préciser]", "Nb participants": "3", "Montant": "10 800 €",
+    "Réf. devis": "DEV-TEST-0001", "Conseiller": "Yousra Ouaaddi",
+    "Tél. conseiller": "[téléphone du conseiller]",
+}
+
+def remplir(t):
+    return re.sub(r"\{([^}]+)\}", lambda m: EXEMPLE.get(m.group(1), m.group(0)), t)
+
+def md_inline(t):
+    t = html.escape(t)
+    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
+
+def corps_html(lignes):
+    out, liste = [], []
+    para = []
+    def flush_para():
+        if para: out.append("<p>" + "<br>".join(para) + "</p>"); para.clear()
+    def flush_liste():
+        if liste: out.append("<ul>" + "".join(f"<li>{x}</li>" for x in liste) + "</ul>"); liste.clear()
+    for l in lignes:
+        if not l.strip():
+            flush_para(); flush_liste()
+        elif l.startswith("- "):
+            flush_para(); liste.append(md_inline(remplir(l[2:])))
+        else:
+            flush_liste(); para.append(md_inline(remplir(l)))
+    flush_para(); flush_liste()
+    return "".join(out)
+
+def lire_mails():
+    mails, etape, quand = [], None, ""
+    lignes = SRC.read_text(encoding="utf-8").splitlines()
+    i = 0
+    while i < len(lignes):
+        l = lignes[i]
+        m = re.match(r"## (INTER_MAIL_\d+) · (.+)", l)
+        if m: etape = (m.group(1), m.group(2))
+        if l.startswith("**Quand :**"): quand = l.split(":**", 1)[1].strip()
+        if l.startswith("**Relance proposée (INTER_MAIL_5B) :**"):
+            etape = ("INTER_MAIL_5B", "Relance du devis"); quand = l.split(":**", 1)[1].strip()
+        if l.startswith("**Objet :**") and etape:
+            objet = l.split(":**", 1)[1].strip()
+            j = i + 1
+            while j < len(lignes) and not lignes[j].startswith(">"): j += 1
+            corps = []
+            while j < len(lignes) and lignes[j].startswith(">"):
+                corps.append(lignes[j][1:].lstrip() if lignes[j] != ">" else ""); j += 1
+            mails.append((etape[0], etape[1], quand, objet, corps)); i = j; continue
+        i += 1
+    return mails
+
+CSS = """
+body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f3f4f6;margin:0;padding:24px;color:#1f2937}
+h1{font-size:22px;margin:0 0 4px} .intro{color:#4b5563;margin:0 0 24px;max-width:760px}
+.mail{background:#fff;border:1px solid #e5e7eb;border-radius:10px;max-width:760px;margin:0 0 28px;overflow:hidden}
+.bandeau{background:#eef2ff;padding:8px 16px;font-size:13px;color:#3730a3}
+.bandeau b{font-weight:600}
+.entete{padding:14px 16px;border-bottom:1px solid #e5e7eb;font-size:14px}
+.entete div{margin:2px 0} .entete .lbl{color:#6b7280;display:inline-block;width:52px}
+.objet{font-size:17px;font-weight:600;margin-top:6px!important}
+.corps{padding:8px 16px 16px;font-size:15px;line-height:1.55}
+.corps ul{margin:4px 0 12px 20px;padding:0}
+.brouillon{display:inline-block;background:#fef3c7;color:#92400e;border-radius:4px;padding:1px 6px;font-size:12px;margin-left:6px}
+"""
+
+def main():
+    mails = lire_mails()
+    blocs = []
+    for code, etape, quand, objet, corps in mails:
+        blocs.append(f"""<div class="mail">
+<div class="bandeau"><b>{html.escape(code)}</b> · étape « {html.escape(etape)} » · {html.escape(quand)}</div>
+<div class="entete">
+<div><span class="lbl">De :</span> {html.escape(EXEMPLE['Conseiller'])} (boîte du conseiller)<span class="brouillon">Brouillon</span></div>
+<div><span class="lbl">À :</span> {html.escape(EXEMPLE['Prénom'])} {html.escape(EXEMPLE['Nom'])} · {html.escape(EXEMPLE['Entreprise'])}</div>
+<div class="objet">{md_inline(remplir(objet))}</div>
+</div>
+<div class="corps">{corps_html(corps)}</div>
+</div>""")
+    page = f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Aperçu des mails – Pipeline Inter</title>
+<style>{CSS}</style></head><body>
+<h1>Aperçu des mails – Pipeline Inter</h1>
+<p class="intro">Exemple fictif : Madame Alice Durand (TEST), entreprise TEST Formulaire SARL, 3 participants à la formation HT 300, session à Paris du 14 au 17 décembre 2027. Les textes entre crochets [ ] sont des informations encore vides dans la fiche. Aucun mail n'a été envoyé.</p>
+{''.join(blocs)}
+</body></html>"""
+    OUT.write_text(page, encoding="utf-8")
+    print(f"{len(mails)} mails -> {OUT}")
+
+if __name__ == "__main__":
+    main()

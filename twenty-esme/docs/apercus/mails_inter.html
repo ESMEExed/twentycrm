@@ -1,0 +1,107 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Aperçu des mails – Pipeline Inter</title>
+<style>
+body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f3f4f6;margin:0;padding:24px;color:#1f2937}
+h1{font-size:22px;margin:0 0 4px} .intro{color:#4b5563;margin:0 0 24px;max-width:760px}
+.mail{background:#fff;border:1px solid #e5e7eb;border-radius:10px;max-width:760px;margin:0 0 28px;overflow:hidden}
+.bandeau{background:#eef2ff;padding:8px 16px;font-size:13px;color:#3730a3}
+.bandeau b{font-weight:600}
+.entete{padding:14px 16px;border-bottom:1px solid #e5e7eb;font-size:14px}
+.entete div{margin:2px 0} .entete .lbl{color:#6b7280;display:inline-block;width:52px}
+.objet{font-size:17px;font-weight:600;margin-top:6px!important}
+.corps{padding:8px 16px 16px;font-size:15px;line-height:1.55}
+.corps ul{margin:4px 0 12px 20px;padding:0}
+.brouillon{display:inline-block;background:#fef3c7;color:#92400e;border-radius:4px;padding:1px 6px;font-size:12px;margin-left:6px}
+</style></head><body>
+<h1>Aperçu des mails – Pipeline Inter</h1>
+<p class="intro">Exemple fictif : Madame Alice Durand (TEST), entreprise TEST Formulaire SARL, 3 participants à la formation HT 300, session à Paris du 14 au 17 décembre 2027. Les textes entre crochets [ ] sont des informations encore vides dans la fiche. Aucun mail n'a été envoyé.</p>
+<div class="mail">
+<div class="bandeau"><b>INTER_MAIL_1</b> · étape « Lead entrant / identifié » · dès que l&#x27;opportunité est créée à l&#x27;étape « Lead ».</div>
+<div class="entete">
+<div><span class="lbl">De :</span> Yousra Ouaaddi (boîte du conseiller)<span class="brouillon">Brouillon</span></div>
+<div><span class="lbl">À :</span> Alice Durand (TEST) · TEST Formulaire SARL</div>
+<div class="objet">Votre demande d&#x27;information : Maîtrisez l&#x27;environnement des postes HTB</div>
+</div>
+<div class="corps"><p>Bonjour Madame Durand (TEST),</p><p>Merci pour votre intérêt pour la formation <strong>Maîtrisez l&#x27;environnement des postes HTB</strong> (HT 300) d&#x27;ESME Executive Education.</p><p>Je suis Yousra Ouaaddi, votre interlocuteur. Je vous appelle dans les prochains jours pour mieux comprendre votre besoin. Vous pouvez aussi me joindre directement au [téléphone du conseiller].</p><p>Bien cordialement,<br>Yousra Ouaaddi<br>ESME Executive Education</p></div>
+</div><div class="mail">
+<div class="bandeau"><b>INTER_MAIL_2</b> · étape « Contacté » · passage à « Contacté » (après un premier échange).</div>
+<div class="entete">
+<div><span class="lbl">De :</span> Yousra Ouaaddi (boîte du conseiller)<span class="brouillon">Brouillon</span></div>
+<div><span class="lbl">À :</span> Alice Durand (TEST) · TEST Formulaire SARL</div>
+<div class="objet">Suite à notre échange : Maîtrisez l&#x27;environnement des postes HTB</div>
+</div>
+<div class="corps"><p>Bonjour Madame Durand (TEST),</p><p>Merci pour notre échange. Comme convenu, vous trouverez en pièce jointe le programme de la formation <strong>Maîtrisez l&#x27;environnement des postes HTB</strong> (4 jours (28 h)).</p><p>Les prochaines sessions inter ont lieu à Paris et à Lyon, en petits groupes de 12 personnes maximum.</p><p>Je reste à votre disposition pour fixer un rendez-vous et en parler plus en détail.</p><p>Bien cordialement,<br>Yousra Ouaaddi</p></div>
+</div><div class="mail">
+<div class="bandeau"><b>INTER_MAIL_3</b> · étape « RDV planifié » · passage à « RDV planifié ».</div>
+<div class="entete">
+<div><span class="lbl">De :</span> Yousra Ouaaddi (boîte du conseiller)<span class="brouillon">Brouillon</span></div>
+<div><span class="lbl">À :</span> Alice Durand (TEST) · TEST Formulaire SARL</div>
+<div class="objet">Confirmation de notre rendez-vous</div>
+</div>
+<div class="corps"><p>Bonjour Madame Durand (TEST),</p><p>Je vous confirme notre rendez-vous pour échanger sur la formation <strong>Maîtrisez l&#x27;environnement des postes HTB</strong>. Vous recevez en parallèle l&#x27;invitation dans votre agenda.</p><p>Pour bien le préparer, pouvez-vous me dire :</p><ul><li>combien de personnes seraient concernées ;</li><li>à quelle période vous souhaitez les former ;</li><li>si un financement par votre OPCO est envisagé.</li></ul><p>À très bientôt,<br>Yousra Ouaaddi</p></div>
+</div><div class="mail">
+<div class="bandeau"><b>INTER_MAIL_4</b> · étape « Qualifié » · passage à « Qualifié » (la session est choisie).</div>
+<div class="entete">
+<div><span class="lbl">De :</span> Yousra Ouaaddi (boîte du conseiller)<span class="brouillon">Brouillon</span></div>
+<div><span class="lbl">À :</span> Alice Durand (TEST) · TEST Formulaire SARL</div>
+<div class="objet">Maîtrisez l&#x27;environnement des postes HTB : session du mardi 14 décembre 2027 au vendredi 17 décembre 2027 à Paris</div>
+</div>
+<div class="corps"><p>Bonjour Madame Durand (TEST),</p><p>Suite à nos échanges, voici la session qui correspond à votre besoin :</p><ul><li><strong>Formation :</strong> Maîtrisez l&#x27;environnement des postes HTB (HT 300)</li><li><strong>Dates :</strong> du mardi 14 décembre 2027 au vendredi 17 décembre 2027 (journée)</li><li><strong>Lieu :</strong> Paris</li><li><strong>Nombre de participants :</strong> 3</li></ul><p>Je vous envoie le devis très prochainement. Les places étant limitées à 12 personnes par session, je vous conseille de valider rapidement.</p><p>Bien cordialement,<br>Yousra Ouaaddi</p></div>
+</div><div class="mail">
+<div class="bandeau"><b>INTER_MAIL_5</b> · étape « Devis envoyé (Queoval) » · passage à « Devis envoyé ».</div>
+<div class="entete">
+<div><span class="lbl">De :</span> Yousra Ouaaddi (boîte du conseiller)<span class="brouillon">Brouillon</span></div>
+<div><span class="lbl">À :</span> Alice Durand (TEST) · TEST Formulaire SARL</div>
+<div class="objet">Votre devis DEV-TEST-0001 : Maîtrisez l&#x27;environnement des postes HTB</div>
+</div>
+<div class="corps"><p>Bonjour Madame Durand (TEST),</p><p>Vous trouverez ci-joint notre devis n° DEV-TEST-0001 pour la formation <strong>Maîtrisez l&#x27;environnement des postes HTB</strong> :</p><ul><li>du mardi 14 décembre 2027 au vendredi 17 décembre 2027 à Paris</li><li>3 participant(s)</li><li>montant : 10 800 € HT</li></ul><p>Cette formation peut être prise en charge par votre OPCO (OPCO 2i). Je peux vous accompagner dans la demande.</p><p>Pour valider, il suffit de me retourner le devis signé.</p><p>Bien cordialement,<br>Yousra Ouaaddi</p></div>
+</div><div class="mail">
+<div class="bandeau"><b>INTER_MAIL_5B</b> · étape « Relance du devis » · 5 jours ouvrés après, si l&#x27;étape n&#x27;a pas changé.</div>
+<div class="entete">
+<div><span class="lbl">De :</span> Yousra Ouaaddi (boîte du conseiller)<span class="brouillon">Brouillon</span></div>
+<div><span class="lbl">À :</span> Alice Durand (TEST) · TEST Formulaire SARL</div>
+<div class="objet">Relance : votre devis DEV-TEST-0001</div>
+</div>
+<div class="corps"><p>Bonjour Madame Durand (TEST),</p><p>Je me permets de revenir vers vous au sujet du devis n° DEV-TEST-0001 pour la formation <strong>Maîtrisez l&#x27;environnement des postes HTB</strong> (session du mardi 14 décembre 2027).</p><p>Avez-vous pu en prendre connaissance ? Je reste disponible pour répondre à vos questions.</p><p>Bien cordialement,<br>Yousra Ouaaddi</p></div>
+</div><div class="mail">
+<div class="bandeau"><b>INTER_MAIL_6</b> · étape « Financement en cours » · passage à « Financement en cours ».</div>
+<div class="entete">
+<div><span class="lbl">De :</span> Yousra Ouaaddi (boîte du conseiller)<span class="brouillon">Brouillon</span></div>
+<div><span class="lbl">À :</span> Alice Durand (TEST) · TEST Formulaire SARL</div>
+<div class="objet">Prise en charge OPCO : Maîtrisez l&#x27;environnement des postes HTB</div>
+</div>
+<div class="corps"><p>Bonjour Madame Durand (TEST),</p><p>Pour la demande de prise en charge auprès de OPCO 2i, vous aurez besoin :</p><ul><li>du devis n° DEV-TEST-0001 ;</li><li>du programme de la formation ;</li><li>des dates : du mardi 14 décembre 2027 au vendredi 17 décembre 2027.</li></ul><p>Pensez à déposer la demande le plus tôt possible : certains OPCO demandent un délai avant le début de la formation.</p><p>N&#x27;hésitez pas à m&#x27;appeler si besoin.</p><p>Bien cordialement,<br>Yousra Ouaaddi</p></div>
+</div><div class="mail">
+<div class="bandeau"><b>INTER_MAIL_7</b> · étape « Gagné » · passage à « Gagné ».</div>
+<div class="entete">
+<div><span class="lbl">De :</span> Yousra Ouaaddi (boîte du conseiller)<span class="brouillon">Brouillon</span></div>
+<div><span class="lbl">À :</span> Alice Durand (TEST) · TEST Formulaire SARL</div>
+<div class="objet">Merci pour votre confiance : Maîtrisez l&#x27;environnement des postes HTB</div>
+</div>
+<div class="corps"><p>Bonjour Madame Durand (TEST),</p><p>Merci pour votre confiance. L&#x27;inscription de 3 participant(s) à la formation <strong>Maîtrisez l&#x27;environnement des postes HTB</strong> du mardi 14 décembre 2027 au vendredi 17 décembre 2027 à Paris est bien enregistrée.</p><p>La session sera confirmée au plus tard 15 jours ouvrés avant son début. Vous recevrez alors la convocation avec toutes les informations pratiques.</p><p>Pouvez-vous m&#x27;envoyer les noms, prénoms et adresses mail des participants ?</p><p>Bien cordialement,<br>Yousra Ouaaddi</p></div>
+</div><div class="mail">
+<div class="bandeau"><b>INTER_MAIL_8</b> · étape « Session confirmée (J-15) » · passage à « Session confirmée ».</div>
+<div class="entete">
+<div><span class="lbl">De :</span> Yousra Ouaaddi (boîte du conseiller)<span class="brouillon">Brouillon</span></div>
+<div><span class="lbl">À :</span> Alice Durand (TEST) · TEST Formulaire SARL</div>
+<div class="objet">Convocation : Maîtrisez l&#x27;environnement des postes HTB du mardi 14 décembre 2027 au vendredi 17 décembre 2027</div>
+</div>
+<div class="corps"><p>Bonjour Madame Durand (TEST),</p><p>Nous avons le plaisir de vous confirmer la tenue de la session :</p><ul><li><strong>Formation :</strong> Maîtrisez l&#x27;environnement des postes HTB</li><li><strong>Dates :</strong> du mardi 14 décembre 2027 au vendredi 17 décembre 2027 (journée)</li><li><strong>Lieu :</strong> Paris, [salle à préciser]</li><li><strong>Formateur :</strong> [formateur à préciser]</li></ul><p>Merci de transmettre ces informations aux participants. Une convocation individuelle leur sera envoyée.</p><p>Bien cordialement,<br>Yousra Ouaaddi</p></div>
+</div><div class="mail">
+<div class="bandeau"><b>INTER_MAIL_9</b> · étape « Fin de formation » · passage à « Fin de formation ».</div>
+<div class="entete">
+<div><span class="lbl">De :</span> Yousra Ouaaddi (boîte du conseiller)<span class="brouillon">Brouillon</span></div>
+<div><span class="lbl">À :</span> Alice Durand (TEST) · TEST Formulaire SARL</div>
+<div class="objet">Votre avis sur la formation Maîtrisez l&#x27;environnement des postes HTB</div>
+</div>
+<div class="corps"><p>Bonjour Madame Durand (TEST),</p><p>La formation <strong>Maîtrisez l&#x27;environnement des postes HTB</strong> s&#x27;est terminée le vendredi 17 décembre 2027. Merci à vous et aux participants.</p><p>Votre avis nous aide à nous améliorer : pouvez-vous prendre 2 minutes pour répondre au questionnaire de satisfaction ? [lien à ajouter]</p><p>Je reste à votre disposition pour vos prochains projets de formation.</p><p>Bien cordialement,<br>Yousra Ouaaddi</p></div>
+</div><div class="mail">
+<div class="bandeau"><b>INTER_MAIL_10</b> · étape « Perdu » · passage à « Perdu ».</div>
+<div class="entete">
+<div><span class="lbl">De :</span> Yousra Ouaaddi (boîte du conseiller)<span class="brouillon">Brouillon</span></div>
+<div><span class="lbl">À :</span> Alice Durand (TEST) · TEST Formulaire SARL</div>
+<div class="objet">Maîtrisez l&#x27;environnement des postes HTB : restons en contact</div>
+</div>
+<div class="corps"><p>Bonjour Madame Durand (TEST),</p><p>Je comprends que le projet de formation <strong>Maîtrisez l&#x27;environnement des postes HTB</strong> ne se fera pas pour le moment.</p><p>Si votre besoin évolue, de nouvelles sessions ont lieu régulièrement à Paris et à Lyon. Je reste à votre disposition.</p><p>Bien cordialement,<br>Yousra Ouaaddi</p></div>
+</div>
+</body></html>
