@@ -15,7 +15,7 @@ import {
   useSelectedRecordIds,
 } from 'twenty-sdk/front-component';
 import { Callout } from 'twenty-ui/components/feedback';
-import { LightButton, MainButton, SegmentedControl, SelectInput, TextArea, TextInput } from 'twenty-ui/components/input';
+import { LightButton, MainButton, SegmentedControl, TextArea, TextInput } from 'twenty-ui/components/input';
 import { Loader } from 'twenty-ui/primitives/feedback';
 import { Checkbox } from 'twenty-ui/primitives/input';
 import { Heading, Text } from 'twenty-ui/primitives/typography';
@@ -148,16 +148,30 @@ const Case = ({ label, checked, onChange }: { label: string; checked: boolean; o
   );
 };
 
-const Choix = (p: { label: string; options: Opt[]; value?: string; onChange: (v: string) => void; error?: string; obligatoire?: boolean }) => (
-  <SelectInput
-    label={p.obligatoire ? `${p.label} *` : p.label}
-    options={p.options}
-    value={p.value ?? null}
-    onValueChange={(v) => p.onChange(v)}
-    placeholder="Choisir…"
-    error={p.error}
-  />
-);
+// Choix en boutons toujours visibles (les listes déroulantes s'ouvrent mal dans le panneau latéral).
+// Un second clic sur le bouton choisi le désélectionne (sauf champ obligatoire).
+const Choix = (p: { label: string; options: Opt[]; value?: string; onChange: (v: string) => void; error?: string; obligatoire?: boolean }) => {
+  const theme = useTheme();
+  return (
+    <div role="radiogroup" aria-label={p.label} style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing['1'], minWidth: 0 }}>
+      <Text weight="medium" color="secondary">{p.obligatoire ? `${p.label} *` : p.label}</Text>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: theme.spacing['1'] }}>
+        {p.options.map((o) =>
+          o.value === p.value ? (
+            <MainButton key={o.value} role="radio" aria-checked onClick={() => (p.obligatoire ? undefined : p.onChange(''))}>
+              {`✓ ${o.label}`}
+            </MainButton>
+          ) : (
+            <LightButton key={o.value} role="radio" aria-checked={false} onClick={() => p.onChange(o.value)}>
+              {o.label}
+            </LightButton>
+          ),
+        )}
+      </div>
+      {p.error ? <Text style={{ color: theme.font.color.danger }}>{p.error}</Text> : null}
+    </div>
+  );
+};
 
 const Champ = (p: { label: string; value?: string; onChange: (v: string) => void; error?: string; obligatoire?: boolean; type?: string; placeholder?: string }) => (
   <TextInput
