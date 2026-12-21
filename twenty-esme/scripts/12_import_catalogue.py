@@ -31,7 +31,7 @@ def main() -> int:
             "code": r["code"],
             "domaine": r["domaine"],
             "typeFormation": "CATALOGUE_INTER" if inter else "CATALOGUE_INTRA",
-            "niveauOffre": r["niveau"],
+            "niveauOffre": r["niveau"] or None,
             "dureeJours": jours,
             "dureeHeures": jours * 7,
             "tarifIntra": eur(r["tarif_intra"]),
