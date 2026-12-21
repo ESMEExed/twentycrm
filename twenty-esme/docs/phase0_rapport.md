@@ -1,10 +1,10 @@
 # Phase 0 : état des lieux (version provisoire, 21/12/2026)
 
-> Statut : **partie documentaire faite, relevé de l'espace en attente de la clé API.**
+> Statut : **terminé, en attente de votre validation.**
 > Rien n'a été modifié dans Twenty.
 
 Espace : `esme-executive-education.twenty.com` (cloud). Offre constatée sur la capture des paramètres : **Pro** (SSO, journaux d'audit marqués « Organisation »).
-Sources : documentation officielle docs.twenty.com et twenty.com/pricing, consultées le 21/12/2026. Dernière version publiée : **v2.74.0** (≈ 19/12/2026) ; le cloud suit en principe la dernière version. À confirmer par `scripts/00_etat_des_lieux.py`.
+Sources : documentation officielle docs.twenty.com et twenty.com/pricing, consultées le 21/12/2026. Version relevée sur l'espace : **v2.74.0** (dernière version publiée).
 
 ## 1. Coût par utilisateur (avant d'inviter l'équipe)
 
@@ -58,6 +58,47 @@ Ajouts proposés :
 - Champ **« Donnée de test »** sur tous les objets, pour un nettoyage sûr.
 - Garde-fou dans chaque envoi : tant que le mode test est actif, le code refuse tout destinataire absent de la liste blanche TEST.
 
-## 4. Relevé de l'espace
+## 4. Relevé de l'espace (API, 21/12/2026)
 
-À compléter par `python3 scripts/00_etat_des_lieux.py` (objets, champs, volumes de démo, workflows d'exemple, membres, comptes mail connectés, version).
+- Connexion OK, version **v2.74.0**, offre Pro.
+- **Membres** : 1 seul, « ESME ExEd » (executive-education@esme.fr). Aucun conseiller invité : le tourniquet ne pourra être testé qu'après les invitations (ou avec des conseillers fictifs dans l'objet Conseillers).
+- **Comptes mail connectés** : non lisibles avec une clé API. La boîte Gmail de test est à vérifier dans Paramètres → Préférences des applications.
+- **Objets métier** : uniquement les objets natifs. Aucun objet ni champ personnalisé.
+
+| Objet | Enregistrements | Contenu |
+|---|---|---|
+| Entreprises | 5 | Démo : Notion, Stripe, Figma, Airbnb, Anthropic |
+| Personnes | 5 | Démo : Ivan Zhao, Dario Amodei, Brian Chesky, Dylan Field, Patrick Collison |
+| Opportunités | 6 | Démo : API Integration Deal, Workspace Expansion, Platform Migration, Design Partnership, Enterprise Plan Upgrade, AI Model Training |
+| Tâches, Notes | 0 | |
+| Tableaux de bord | 1 | « My First Dashboard » |
+
+- Champs natifs utiles : Personne (nom, e-mails, téléphones, LinkedIn, poste, entreprise) ; Entreprise (nom, domaine, adresse, LinkedIn, CA annuel, responsable du compte) ; Opportunité (nom, montant, date de clôture, **Stage** = New / Screening / Meeting / Proposal / Customer, entreprise, contact principal, responsable).
+- **Objets système natifs à exploiter** : `call` + `callRecording` (sens, statut, issue, enregistrement, transcription, **résumé**). Notre objet « Appels » n'est donc peut-être pas nécessaire : à décider quand l'outil téléphonique sera choisi. `messageCampaign` compte les mails « bounced », mais pour des campagnes, pas pour des mails unitaires.
+- **Workflows** : **non lisibles ni scriptables avec une clé API** en v2.74 (« endpoint not available to this caller »). Aucune exécution enregistrée (0 run). Les 2 workflows d'exemple sont à confirmer à l'écran.
+- **Agents IA** : aucun.
+- **Rôles** : Admin, Member, plus des rôles techniques (« Exa », « Workspace Custom Application »).
+- ⚠️ **La clé API créée expire en 2126**, soit pratiquement jamais. Recommandation : la régénérer avec une expiration courte, ou la supprimer à la fin du paramétrage.
+
+## 5. Conséquence majeure : comment scripter les workflows
+
+Les workflows ne passent pas par l'API à clé. La voie officielle, versionnée et relançable, c'est une **application Twenty** (SDK TypeScript, commande `twenty app apply`) dans `twenty-esme/app/`. Elle déclare dans le code :
+- les objets et champs, les vues Kanban et la navigation ;
+- les **workflows** (déclencheurs, étapes, si/sinon, délais, envoi de mail, agent IA) ;
+- les **fonctions logiques** (jours ouvrés, tourniquet, garde-fous RGPD) ;
+- les agents IA et leurs rôles (les rôles personnalisés d'agents sont permis en Pro).
+
+`app plan` prévisualise les changements et `app apply` est idempotent : on peut relancer sans créer de doublons. L'authentification se fait par clé API (`--with-token`). Il faudra autoriser le domaine `esme-executive-education.twenty.com` dans l'environnement de la session.
+
+Point d'attention : ce qu'une application « possède » disparaît si on la désinstalle. Deux options :
+- **A (recommandée)** : le modèle de données (objets, champs) créé par l'API Metadata reste propriété de l'espace, et l'application ne porte que les workflows, fonctions, agents et vues. Les données ne dépendent pas de l'application.
+- **B** : tout dans l'application. Plus simple à maintenir, mais une désinstallation effacerait les données.
+
+## 6. Décisions attendues de votre part
+
+1. Valider l'architecture 4.3 (un objet Affaires, 5 champs d'étape, 5 Kanban).
+2. Le champ natif **Stage** : (a) le recycler en « Phase globale » en remplaçant ses options, ou (b) le masquer et créer un champ « Phase globale ».
+3. Option **A ou B** (section 5).
+4. Ajout des objets techniques **Paramètres** et **Conseillers**, et du champ « Donnée de test ».
+5. Feu vert pour supprimer les données de démo listées ci-dessus, le tableau de bord « My First Dashboard » et les 2 workflows d'exemple.
+6. Autoriser le domaine `esme-executive-education.twenty.com` pour la session (CLI de l'application, serveur MCP).

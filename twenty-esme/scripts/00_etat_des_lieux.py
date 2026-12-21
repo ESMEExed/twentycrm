@@ -40,7 +40,8 @@ def main() -> int:
     meta = try_("metadata/objects", lambda: tw.get("/rest/metadata/objects", params={"limit": 200}), report)
     objects = []
     if meta:
-        raw = meta.get("data", {}).get("objects", meta.get("data", []))
+        d = meta.get("data", [])
+        raw = d.get("objects", []) if isinstance(d, dict) else d
         for o in raw:
             objects.append(
                 {

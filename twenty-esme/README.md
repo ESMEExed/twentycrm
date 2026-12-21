@@ -6,7 +6,7 @@ Scripts versionnés et relançables pour paramétrer l'espace Twenty `esme-execu
 
 | Phase | État |
 |---|---|
-| 0. État des lieux | Partie documentaire faite : `docs/phase0_rapport.md`. Relevé de l'espace en attente de la clé API. |
+| 0. État des lieux | Fait : `docs/phase0_rapport.md`. En attente de validation. |
 | 1 à 6 | Non commencées (feu vert requis) |
 
 ## Installation
@@ -31,3 +31,8 @@ Sorties dans `out/` (non versionné : peut contenir des données personnelles).
 
 - Limite API offre Pro : 50 appels/minute, gérée par `scripts/lib/twenty.py` (cadence ~46/min, reprise sur 429).
 - Crons Twenty en UTC : heure de Paris contrôlée dans le code.
+
+## Constats clés de la phase 0
+
+- Twenty Cloud v2.74.0, offre Pro, 1 membre, données de démo uniquement.
+- Les workflows ne sont **pas** accessibles par clé API : ils seront livrés sous forme d'application Twenty (`twenty app apply`), voir `docs/phase0_rapport.md` §5.
