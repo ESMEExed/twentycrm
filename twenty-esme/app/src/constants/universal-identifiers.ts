@@ -84,4 +84,8 @@ export const MAILS = {
   envoi: 'bf47d56b-d709-4e5a-9874-ece3ad6e924d',
   lfEssai: '44bc21e4-a4cd-4be2-9686-61a8356e232c',
   journal: 'b0891af3-ca27-480f-9aa9-ad738139a508',
+  lfEtapeCreee: 'c921cb91-dbf7-4bfd-8329-d4801e4c9304',
+  lfEtapeModifiee: '2da783b0-a080-4a82-9824-9d67c3306ad9',
+  lfFile: '0673f2ca-4cdf-4948-80ef-4750e1175830',
+  lfFileRoute: '57abfb77-985d-42d5-8acd-ea37b94cfc46',
 };

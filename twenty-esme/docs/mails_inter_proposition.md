@@ -1,7 +1,8 @@
 # Pipeline Inter : proposition de mails automatiques
 
-> **Statut : PROPOSITION à relire et corriger.** Rien n'est installé ni envoyé.
-> Les textes ci-dessous sont des propositions : modifiez-les librement.
+> **Statut : installé en MODE TEST.** Les mails partent seulement pour les fiches TEST, vers l'adresse de test.
+> Les textes restent des propositions : modifiez-les librement, puis relancez `scripts/35_gen_mails_app.py` et `npx twenty app apply`.
+> Chaque mail (prévu, envoyé, bloqué, annulé) est visible dans Twenty, objet « Envois de mails ».
 
 ## Le parcours
 
@@ -501,7 +502,7 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 > La formation **{Formation}** s'est terminée le {Date fin}. Merci à vous et aux participants pour votre confiance.
 >
 > **Votre avis compte**
-> Pouvez-vous prendre 2 minutes pour répondre au questionnaire de satisfaction ? [lien à ajouter]
+> Pouvez-vous prendre 2 minutes pour répondre au questionnaire de satisfaction ? {Lien questionnaire}
 >
 > **Et après ?**
 > Si d'autres collaborateurs sont intéressés, ou si vous souhaitez une session dédiée à vos équipes dans vos locaux, parlons-en avec plaisir.
@@ -749,7 +750,7 @@ Mêmes étapes que pour les entreprises, mais écrites pour une personne qui se 
 > Votre formation **{Formation}** s'est terminée le {Date fin}. Bravo pour votre parcours !
 >
 > **Votre avis compte**
-> Pouvez-vous prendre 2 minutes pour répondre au questionnaire de satisfaction ? [lien à ajouter]
+> Pouvez-vous prendre 2 minutes pour répondre au questionnaire de satisfaction ? {Lien questionnaire}
 >
 > **Et après ?**
 > Si vous souhaitez continuer à vous former, découvrez nos autres formations : {Lien catalogue}
