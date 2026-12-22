@@ -11,8 +11,14 @@ const handler = async () => {
   if (solde.status !== 'success') return { ok: false, message: `Zadarma refuse les clés : ${solde.message ?? 'erreur inconnue'}` };
   const postes = await appelApi('GET', '/v1/pbx/internal/', {}, cles);
   const numeros = await appelApi('GET', '/v1/direct_numbers/', {}, cles);
+  const enLigne: Record<string, string> = {};
+  for (const n of postes.status === 'success' ? (postes.numbers ?? []) : []) {
+    const st = await appelApi('GET', `/v1/pbx/internal/${n}/status/`, {}, cles);
+    enLigne[String(n)] = st.status === 'success' ? (String(st.is_online) === 'true' ? 'en ligne' : 'hors ligne') : `inconnu (${st.message ?? 'erreur'})`;
+  }
   return {
     ok: true,
+    postesEnLigne: enLigne,
     numerosPublics:
       numeros.status === 'success'
         ? (numeros.info ?? []).map((n: any) => ({ numero: n.number, statut: n.status, renvoiVers: n.receive_calls ?? n.sip ?? null }))
