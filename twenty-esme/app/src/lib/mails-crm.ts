@@ -316,7 +316,7 @@ const controlerEtEnvoyer = async (e: Envoi): Promise<Resultat> => {
   const email = emailDe(personne);
   if (!email) return bloquer(ligne.id, 'BLOQUE', 'pas d’adresse mail', extra);
   if (personne.statutEmail === 'NON_REMISE') return bloquer(ligne.id, 'BLOQUE', 'adresse mail « non remise »', extra);
-  if (!opp.ownerId) return bloquer(ligne.id, 'BLOQUE', 'pas de porteur (conseiller) sur l’opportunité', extra);
+  if (!opp.ownerId) return recente(ligne) ? { statut: 'ATTENTE' } : bloquer(ligne.id, 'BLOQUE', 'pas de porteur (conseiller) sur l’opportunité', extra);
 
   // Mode test : seules les fiches TEST, et seulement vers une adresse de test
   let destinataire = email;
@@ -402,7 +402,7 @@ const envoyerAffaire = async (ligne: Rec, p: Params): Promise<Resultat> => {
   if (etapeDe(opp) !== attendue) return bloquer(ligne.id, 'ANNULE', `l'opportunité n'est plus à l'étape ${attendue}`);
 
   const personne = opp.pointOfContactId ? await getRecord('people', opp.pointOfContactId) : null;
-  if (!personne) return bloquer(ligne.id, 'BLOQUE', 'aucun contact principal sur l’opportunité');
+  if (!personne) return recente(ligne) ? { statut: 'ATTENTE' } : bloquer(ligne.id, 'BLOQUE', 'aucun contact principal sur l’opportunité');
   const entreprise = opp.companyId ? await getRecord('companies', opp.companyId) : null;
   const cible = cibleDe(personne);
   const choix = choisirModele(opp.dispositif, ligne.declencheur, {
@@ -478,8 +478,29 @@ const envoyerCandidature = async (ligne: Rec, p: Params): Promise<Resultat> => {
 
 export const envoyerLigne = async (ligne: Rec, p: Params): Promise<Resultat> => {
   if (!modeTest(p) && !dansFenetre(p)) return { statut: 'ATTENTE' };
+  // Verrou : l'envoi immédiat et le passage toutes les 5 minutes ne traitent jamais la même ligne en même temps
+  const verrou = `verrou:${ligne.id}`;
+  const pris = await kv.get<string>(verrou);
+  if (pris && Date.now() - new Date(pris).getTime() < 120_000) return { statut: 'ATTENTE' };
+  await kv.set(verrou, new Date().toISOString());
   return ligne.candidatureId ? envoyerCandidature(ligne, p) : envoyerAffaire(ligne, p);
 };
+
+// Envoi immédiat juste après la mise en file (quelques secondes pour laisser arriver les autres données,
+// par exemple le contact ou le conseiller enregistrés par le site). En cas d'échec, le passage toutes les 5 minutes reprend.
+export const envoyerMaintenant = async (id: string | null): Promise<Resultat | null> => {
+  if (!id) return null;
+  await new Promise((r) => setTimeout(r, 8000));
+  const ligne = await getRecord('envoisMail', id);
+  if (!ligne || ligne.statut !== 'A_ENVOYER') return null;
+  try {
+    return await envoyerLigne(ligne, await lireParametres());
+  } catch {
+    return null;
+  }
+};
+
+const recente = (ligne: Rec) => Date.now() - new Date(ligne.createdAt ?? 0).getTime() < 15 * 60_000;
 
 // ---------------------------------------------------------------- Relances (une fois par jour)
 export const calculerRelances = async (p: Params): Promise<number> => {

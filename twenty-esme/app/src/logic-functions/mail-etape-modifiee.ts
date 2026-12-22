@@ -4,7 +4,7 @@ import type { DatabaseEventPayload, ObjectRecordUpdateEvent } from 'twenty-sdk/l
 
 import { MAILS } from 'src/constants/universal-identifiers';
 import { PIPELINES_MAILS, etapeDe } from 'src/lib/mails';
-import { mettreEnFile } from 'src/lib/mails-crm';
+import { envoyerMaintenant, mettreEnFile } from 'src/lib/mails-crm';
 
 type Opp = Record<string, any>;
 
@@ -14,14 +14,15 @@ const handler = async (event: DatabaseEventPayload<ObjectRecordUpdateEvent<Opp>>
   const etape = etapeDe(opp);
   if (!etape || etape === etapeDe(before ?? {})) return { ignore: true };
   if (!PIPELINES_MAILS[opp.dispositif].etapes.includes(etape)) return { ignore: true };
-  return { file: await mettreEnFile(opp, etape) };
+  const id = await mettreEnFile(opp, etape);
+  return { file: id, envoi: await envoyerMaintenant(id) };
 };
 
 export default defineLogicFunction({
   universalIdentifier: MAILS.lfEtapeModifiee,
   name: 'mail-etape-modifiee',
   description: 'Met en file le mail automatique de la nouvelle étape (Inter, Intra, POEI)',
-  timeoutSeconds: 20,
+  timeoutSeconds: 60,
   handler,
   databaseEventTriggerSettings: {
     eventName: 'opportunity.updated',
