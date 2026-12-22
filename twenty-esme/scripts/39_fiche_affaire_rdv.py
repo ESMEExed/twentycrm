@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fiche opportunité : champs du RDV (date, type, lien Teams, adresse) remontés juste après le dispositif (relançable).
+"""Fiche opportunité : champs du RDV (date, type, lien Teams, adresse) puis température et clics, remontés juste après le dispositif (relançable).
 Usage : python3 scripts/39_fiche_affaire_rdv.py"""
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lib.metadata import Metadata  # noqa: E402
 from lib.twenty import Twenty  # noqa: E402
 
-CHAMPS = ["dateRdv", "modeRdv", "lienVisio", "lieuRdv"]
+CHAMPS = ["dateRdv", "modeRdv", "lienVisio", "lieuRdv", "temperature", "scoreInteret", "dateDernierClic"]
 
 
 def main() -> int:
@@ -27,7 +27,7 @@ def main() -> int:
     n = 0
     for i, nom in enumerate(CHAMPS, start=1):
         vf = vfs.get(fid[nom])
-        pos = base + i / 10
+        pos = base + i / 100
         if vf and vf["position"] != pos:
             tw.graphql("mutation($i:UpdateViewFieldInput!){ updateViewField(input:$i){ id } }",
                        {"i": {"id": vf["id"], "update": {"position": pos, "isVisible": True}}}, metadata=True)
