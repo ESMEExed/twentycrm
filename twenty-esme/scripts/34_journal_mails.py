@@ -29,6 +29,8 @@ def main() -> int:
                    options=opts(("A_ENVOYER", "À envoyer"), ("ENVOYE", "Envoyé"), ("BLOQUE", "Bloqué"),
                                 ("ANNULE", "Annulé")),
                    default="'A_ENVOYER'")
+    m.ensure_options(o, "statut", [("BROUILLON", "Brouillon à relire"), ("A_ENVOYER", "À envoyer"), ("ENVOYE", "Envoyé"),
+                                   ("BLOQUE", "Bloqué"), ("ANNULE", "Annulé")])
     m.ensure_field(o, "declencheur", "TEXT", "Déclencheur", icon="IconBolt",
                    description="Étape du pipeline ou relance qui a déclenché le mail")
     m.ensure_field(o, "codeMail", "TEXT", "Modèle de mail", icon="IconTemplate", description="Ex. INTER_MAIL_1_DE")

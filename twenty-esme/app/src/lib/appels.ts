@@ -4,6 +4,7 @@
 import { ai, kv } from 'twenty-sdk/logic-function';
 
 import { api, findRecords, getRecord, updateRecord } from 'src/lib/crm';
+import { suiteAppel } from 'src/lib/suite-appel';
 import {
   appelApi,
   cleNumero,
@@ -178,7 +179,7 @@ export const traiterEnregistrement = async (callIdAvecEnreg: string) => {
 };
 
 // ---------------------------------------------------------------- Transcription + résumé IA
-const CONSIGNES_RESUME = `Tu es l'assistant commercial d'ESME Executive Education (formation continue pour adultes).
+export const CONSIGNES_RESUME = `Tu es l'assistant commercial d'ESME Executive Education (formation continue pour adultes).
 On te donne la transcription automatique d'un appel téléphonique entre un conseiller ESME et un interlocuteur.
 Rédige en français un résumé sobre en Markdown, sans rien inventer, avec ces rubriques :
 **Objet de l'appel**, **Besoins exprimés**, **Formations ou dispositifs évoqués**, **Objections ou freins**,
@@ -231,5 +232,9 @@ export const traiterTranscription = async (callIdAvecEnreg: string) => {
       if (c[champ]) await api.post('/rest/noteTargets', { noteId: note.id, [champ]: c[champ] });
     }
   }
-  return { ok: true, noteId: note.id };
+  // Actions (tâches) et brouillon de mail de suivi proposés par l'IA
+  const suite = await suiteAppel({ enregistrementId: rec.id, callId: rec.callId ?? null, resume, texte }).catch((e) => ({
+    erreur: String(e?.message ?? e),
+  }));
+  return { ok: true, noteId: note.id, suite };
 };

@@ -483,7 +483,46 @@ export const envoyerLigne = async (ligne: Rec, p: Params): Promise<Resultat> => 
   const pris = await kv.get<string>(verrou);
   if (pris && Date.now() - new Date(pris).getTime() < 120_000) return { statut: 'ATTENTE' };
   await kv.set(verrou, new Date().toISOString());
+  if (ligne.declencheur === 'SUIVI_APPEL') return envoyerSuiviAppel(ligne, p);
   return ligne.candidatureId ? envoyerCandidature(ligne, p) : envoyerAffaire(ligne, p);
+};
+
+// Mail de suivi d'appel préparé par l'IA, relu et validé par le conseiller (statut passé à « À envoyer »).
+// Pas de contrôle de consentement : c'est un mail écrit pour une personne après un échange, pas une séquence automatique.
+const envoyerSuiviAppel = async (ligne: Rec, p: Params): Promise<Resultat> => {
+  const opp = ligne.affaireId ? await getRecord('opportunities', ligne.affaireId) : null;
+  const personne = ligne.contactId ? await getRecord('people', ligne.contactId) : null;
+  if (!opp || !personne) return bloquer(ligne.id, 'BLOQUE', 'il faut une opportunité et un contact sur la ligne');
+  const extra: Rec = { modeTest: modeTest(p) };
+  if (personne.nePlusContacter) return bloquer(ligne.id, 'BLOQUE', 'contact « Ne plus contacter »', extra);
+  const entreprise = opp.companyId ? await getRecord('companies', opp.companyId) : null;
+  if (entreprise?.nePasProspecter) return bloquer(ligne.id, 'BLOQUE', 'entreprise « Ne pas prospecter »', extra);
+  const email = String(ligne.destinataire || emailDe(personne)).trim();
+  if (!email) return bloquer(ligne.id, 'BLOQUE', 'pas d’adresse mail', extra);
+  if (!opp.ownerId) return bloquer(ligne.id, 'BLOQUE', 'pas de porteur (conseiller) sur l’opportunité', extra);
+  if (await kv.get(`mail:${ligne.id}:SUIVI_APPEL`)) return bloquer(ligne.id, 'ANNULE', 'déjà envoyé', extra);
+  const objet = String(ligne.objet ?? '').trim();
+  const texte = String(ligne.corps ?? '').replace(/[{}]/g, '').trim();
+  if (!objet || !texte) return bloquer(ligne.id, 'BLOQUE', 'objet ou texte vide', extra);
+
+  const { v } = await valeursDuMail(opp, personne, p);
+  const signature = [v.Conseiller, [v.Fonction, 'ESME Executive Education'].filter(Boolean).join(', '), v['Tél. conseiller']]
+    .filter(Boolean)
+    .join('\n');
+  const html = await suivreLiens(habiller(rendreCorps([texte, '', signature], {}, false)), baseSuivi(p), {
+    envoiId: ligne.id,
+    oppId: opp.id,
+    reperes: { rdv: v['Lien RDV'], catalogue: v['Lien catalogue'], programmes: [v['Lien programme'], v.Formation].join(' ') },
+  });
+  await emitEvent({
+    eventUniversalIdentifier: MAILS.evenement,
+    id: ligne.id,
+    properties: { envoiId: ligne.id, destinataire: email, objet, corps: html, expediteurMembreId: opp.ownerId },
+  });
+  await kv.set(`mail:${ligne.id}:SUIVI_APPEL`, new Date().toISOString());
+  await updateRecord('envoisMail', ligne.id, { ...extra, statut: 'ENVOYE', motif: null, destinataire: email, dateEnvoi: new Date().toISOString() });
+  await updateRecord('opportunities', opp.id, { dateDernierContact: new Date().toISOString() });
+  return { statut: 'ENVOYE' };
 };
 
 // Envoi immédiat juste après la mise en file (quelques secondes pour laisser arriver les autres données,

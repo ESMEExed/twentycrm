@@ -21,6 +21,7 @@ export const LF_RDV_PLANIFIE = '07157e41-e42c-424d-83f4-b7c4b1900b7e';
 
 // Téléphonie Zadarma
 export const ZADARMA = {
+  lfConnecter: '93172839-2b7d-45f8-b608-8bdefe12fd7f',
   lfVerifier: 'd6c38f88-0b2e-49c1-b33c-ab95ab400ef7',
   varCleApi: '636dbd0e-90a2-4e83-a041-360023e7defe',
   varSecretApi: 'd7c095f8-eba6-4c80-aba8-00d4de12d478',
@@ -92,4 +93,6 @@ export const MAILS = {
   lfCandidatureCreee: 'a666c09a-e656-4e5e-959f-d63e4677111f',
   lfCandidatureModifiee: '2b2d30f2-0927-4e2a-995c-24bfde2a2de1',
   lfClic: '62f79476-ae73-4384-8e73-638c93eaf2e2',
+  lfEssaiSuiteAppel: '87a38358-39f3-42ec-9e02-bd6571f77bdf',
+  lfBrouillonValide: '8f827ff5-0454-4f4e-b2f5-7348ee692002',
 };
