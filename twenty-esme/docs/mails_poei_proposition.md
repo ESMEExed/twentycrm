@@ -33,7 +33,7 @@ Il y a donc **deux types de mails** :
 
 - Aucun mail si le contact est « Ne plus contacter » ou si l'entreprise est « Ne pas prospecter ».
 - Prospection à froid (mails 1 à 3) : uniquement des contacts professionnels, et chaque mail contient la phrase pour se désinscrire.
-- **Candidats** : ce sont des particuliers. Comme pour l'Inter, ils ne reçoivent de mail automatique que s'ils ont donné leur accord (case + date). Le formulaire de candidature doit donc avoir cette case. Sans accord, le conseiller reçoit une tâche et écrit lui-même.
+- **Candidats** : ce sont des particuliers. Comme pour l'Inter, ils ne reçoivent de mail automatique que s'ils ont donné leur accord (case + date). Le formulaire de candidature doit donc avoir cette case. Sans accord, le conseiller reçoit une tâche et écrit lui-même. *(Règle validée.)*
 - Les mails partent du lundi au vendredi, entre 8 h 30 et 10 h, jamais un jour férié.
 - **Mode test** : tant que vous ne l'avez pas levé, les mails ne partent que vers les adresses « TEST ».
 
@@ -443,5 +443,4 @@ Ils partent quand le statut de la candidature change. Le candidat est un demande
 
 1. Les mêmes liens que pour l'Inter (Bookings, simulateur, questionnaire).
 2. **Les règles de la POEI** (durée maximale, contrat attendu, montants pris en charge) : je ne les ai pas écrites dans les mails, car elles changent. À vérifier avec vos interlocuteurs France Travail avant l'envoi.
-3. **Mails aux candidats** : faut-il leur demander leur accord (case + date), comme pour l'Inter ? J'ai mis cette règle par prudence. Un candidat qui postule attend une réponse : on pourrait considérer que ces mails répondent à sa demande. À vous de décider.
-4. **POEI_MAIL_1** part vers la personne qui a publié l'offre (champ « Publié par » du Poste POEI) ou le contact principal de l'opportunité.
+3. **POEI_MAIL_1** part vers la personne qui a publié l'offre (champ « Publié par » du Poste POEI) ou le contact principal de l'opportunité.
