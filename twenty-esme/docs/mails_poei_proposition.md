@@ -133,7 +133,15 @@ Les mêmes que pour l'Inter (Civilité, Nom, Entreprise, OPCO, Formation cliquab
 
 > Bonjour {Civilité} {Nom},
 >
-> Merci d'avoir accepté ce rendez-vous. Pour qu'il soit le plus utile possible, voici les points que nous aborderons :
+> Merci d'avoir accepté ce rendez-vous.
+>
+> **Notre rendez-vous**
+> - date : {Date RDV}
+> - {Modalité RDV}
+>
+> En cas d'empêchement, prévenez-moi simplement par retour de mail.
+>
+> Pour qu'il soit le plus utile possible, voici les points que nous aborderons :
 > - le poste : missions, compétences attendues, environnement de travail ;
 > - le nombre de postes à pourvoir et la date d'embauche souhaitée ;
 > - le profil recherché : niveau de diplôme, expérience, mobilité ;

@@ -194,7 +194,15 @@ Les mêmes que pour l'Inter (Civilité, Nom, Poste, Entreprise, OPCO, Formation 
 
 > Bonjour {Civilité} {Nom},
 >
-> Merci d'avoir accepté ce rendez-vous. Pour qu'il soit le plus utile possible, voici les points que nous aborderons :
+> Merci d'avoir accepté ce rendez-vous.
+>
+> **Notre rendez-vous**
+> - date : {Date RDV}
+> - {Modalité RDV}
+>
+> En cas d'empêchement, prévenez-moi simplement par retour de mail.
+>
+> Pour qu'il soit le plus utile possible, voici les points que nous aborderons :
 > - les objectifs de la formation : que doivent savoir faire vos collaborateurs à la fin ?
 > - les participants : combien, quels postes, quel niveau de départ ?
 > - le format : dates souhaitées, durée, lieu (vos locaux ou les nôtres) ;
@@ -218,6 +226,12 @@ Les mêmes que pour l'Inter (Civilité, Nom, Poste, Entreprise, OPCO, Formation 
 > Bonjour {Civilité} {Nom},
 >
 > Merci d'avoir accepté ce rendez-vous. Votre projet demande un programme construit pour vous : ce premier échange nous permettra d'en poser les bases.
+>
+> **Notre rendez-vous**
+> - date : {Date RDV}
+> - {Modalité RDV}
+>
+> En cas d'empêchement, prévenez-moi simplement par retour de mail.
 >
 > **Ce que nous aborderons**
 > - la situation de départ : pourquoi cette formation, pourquoi maintenant ?

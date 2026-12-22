@@ -67,6 +67,8 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 | `{Conseiller}` | Prénom Nom du conseiller ou de la conseillère | Opportunité → Porteur |
 | `{Fonction}` / `{fonction}` | « Conseillère formation » ou « Conseiller formation » (avec ou sans majuscule) | Fiche conseiller → Fonction (signature des mails) |
 | `{Tél. conseiller}` | Téléphone du conseiller | Fiche conseiller → Téléphone |
+| `{Date RDV}` | Ex. mardi 5 janvier 2027 à 14 h 30 | Opportunité → Date et heure du RDV |
+| `{Modalité RDV}` | « en visio : rejoindre la réunion » (lien cliquable), « par téléphone : je vous appellerai au 06… » ou « en présentiel : adresse » | Opportunité → Type de RDV, Lien de connexion (visio), Adresse du RDV ; Personne → Téléphone |
 
 ---
 
@@ -343,7 +345,13 @@ Twenty sait qui est qui grâce aux champs « Type de contact » et « Statut pro
 
 > Bonjour {Civilité} {Nom},
 >
-> Merci pour votre retour. Je vous confirme notre rendez-vous pour échanger sur la formation **{Formation}**. Vous recevez en parallèle l'invitation dans votre agenda.
+> Merci pour votre retour. Je vous confirme notre rendez-vous pour échanger sur la formation **{Formation}**.
+>
+> **Notre rendez-vous**
+> - date : {Date RDV}
+> - {Modalité RDV}
+>
+> En cas d'empêchement, prévenez-moi simplement par retour de mail.
 >
 > Pour que cet échange soit le plus utile possible, pouvez-vous réfléchir à ces quelques points ?
 > - Combien de personnes seraient concernées, et sur quels postes ?
@@ -552,7 +560,13 @@ Mêmes étapes que pour les entreprises, mais écrites pour une personne qui se 
 
 > Bonjour {Civilité} {Nom},
 >
-> Je vous confirme notre rendez-vous pour parler de votre projet de formation **{Formation}**. Vous recevez en parallèle l'invitation dans votre agenda.
+> Je vous confirme notre rendez-vous pour parler de votre projet de formation **{Formation}**.
+>
+> **Notre rendez-vous**
+> - date : {Date RDV}
+> - {Modalité RDV}
+>
+> En cas d'empêchement, prévenez-moi simplement par retour de mail.
 >
 > Pour que cet échange soit le plus utile possible, pouvez-vous réfléchir à ces quelques points ?
 > - Quel est votre objectif : évoluer dans votre poste, changer de métier, retrouver un emploi ?
@@ -781,6 +795,17 @@ Mêmes étapes que pour les entreprises, mais écrites pour une personne qui se 
 > {Tél. conseiller}
 
 ---
+
+## Le mail « RDV planifié »
+
+Avant de passer l'opportunité en « RDV planifié », le conseiller remplit sur l'opportunité :
+- **Date et heure du RDV** ;
+- **Type de RDV** : téléphone, visio ou présentiel ;
+- selon le type : le **lien de connexion** (visio) ou l'**adresse** (présentiel). Pour le téléphone, le mail reprend le numéro du contact.
+
+Si la date n'est pas remplie, le mail attend (il ne part pas sans date) et le conseiller reçoit la tâche « Renseigner la date du RDV ».
+
+Quand le client réserve lui-même par Microsoft Bookings, Bookings envoie déjà sa propre confirmation avec le lien Teams : le conseiller peut recopier la date et le lien dans l'opportunité.
 
 ## Étapes sans mail
 

@@ -18,12 +18,14 @@ import {
   choisirModele,
   cibleDe,
   dateCourte,
+  dateHeureParis,
   dateLongue,
   duree,
   etapeAttendue,
   euros,
   habiller,
   lien,
+  modaliteRdv,
   RELANCES,
   type Relance,
   rendreCorps,
@@ -154,6 +156,9 @@ export const valeursDuMail = async (opp: Rec, personne: Rec | null, p: Params): 
   const civilite = lib('civilite', personne?.civilite);
   const statut = personne?.statutPro;
   const urlRdv = conseiller?.lienBookings?.primaryLinkUrl;
+  const telContact = personne?.phones?.primaryPhoneNumber
+    ? `${personne.phones.primaryPhoneCallingCode ?? ''} ${personne.phones.primaryPhoneNumber}`.trim()
+    : '';
 
   const v: Valeurs = {
     Civilité: civilite || personne?.name?.firstName || '',
@@ -194,6 +199,8 @@ export const valeursDuMail = async (opp: Rec, personne: Rec | null, p: Params): 
     Fonction: fonction,
     fonction: fonction.charAt(0).toLowerCase() + fonction.slice(1),
     'Tél. conseiller': tel,
+    'Date RDV': dateHeureParis(opp.dateRdv),
+    'Modalité RDV': modaliteRdv(opp.modeRdv, opp.lienVisio?.primaryLinkUrl, opp.lieuRdv, telContact),
   };
   return { v, eligibleCpf: formation?.eligibleCpf === true };
 };
@@ -271,6 +278,17 @@ export const envoyerLigne = async (ligne: Rec, p: Params): Promise<Resultat> => 
 
   // Mise en forme
   const modele = MAILS_INTER[code];
+  if (modele.lignes.some((l) => l.includes('{Date RDV}')) && !opp.dateRdv) {
+    await creerTache({
+      titre: `Renseigner la date du RDV : ${opp.name}`,
+      corps: 'Le mail de confirmation du rendez-vous attend la date et l’heure, le type de RDV (téléphone, visio, présentiel) et le lien de connexion ou l’adresse. Il partira dès que la date est remplie.',
+      assigneeId: opp.ownerId,
+      echeance: echeanceParis(maintenantParis().iso, 17),
+      cible: { plural: 'opportunities', id: opp.id },
+      cleUnique: `daterdv:${opp.id}`,
+    });
+    return { statut: 'ATTENTE' };
+  }
   const { v, eligibleCpf } = await valeursDuMail(opp, personne, p);
   const essentiels = [...new Set([...variablesManquantes(modele.objet, v), ...variablesManquantes('{Nom}{Conseiller}', v)])];
   if (code === 'INTER_MAIL_3' && !(v['Formations proposées'] ?? '').trim()) essentiels.push('Formations proposées');

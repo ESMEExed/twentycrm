@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { MAILS_INTER } from 'src/data/mails-inter';
-import { choisirModele, cibleDe, dateLongue, duree, euros, rendreCorps, rendreObjet, variablesManquantes } from 'src/lib/mails';
+import { choisirModele, cibleDe, dateHeureParis, dateLongue, modaliteRdv, duree, euros, rendreCorps, rendreObjet, variablesManquantes } from 'src/lib/mails';
 
 describe('Choix du modèle de mail', () => {
   it('distingue entreprise et particuliers', () => {
@@ -59,5 +59,12 @@ describe('Mise en forme', () => {
     expect(euros({ amountMicros: 3_600_000_000 })).toBe('3 600 €');
     expect(duree(1, 7)).toBe('1 jour (7 h)');
     expect(duree(4, 28)).toBe('4 jours (28 h)');
+  });
+  it('rendez-vous : date à l’heure de Paris et modalité', () => {
+    expect(dateHeureParis('2027-01-05T13:30:00.000Z')).toBe('mardi 5 janvier 2027 à 14 h 30');
+    expect(dateHeureParis('2027-06-08T07:00:00.000Z')).toBe('mardi 8 juin 2027 à 9 h');
+    expect(modaliteRdv('VISIO', 'https://teams.ex/abc', null, null)).toBe('en visio : ⟦https://teams.ex/abc|rejoindre la réunion⟧');
+    expect(modaliteRdv('TELEPHONE', null, null, '+33 612345678')).toBe('par téléphone : je vous appellerai au +33 612345678');
+    expect(modaliteRdv('PRESENTIEL', null, null, null)).toBe('');
   });
 });

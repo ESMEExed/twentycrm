@@ -172,3 +172,23 @@ export const duree = (jours?: number | null, heures?: number | null): string => 
   const j = `${jours} jour${jours > 1 ? 's' : ''}`;
   return heures ? `${j} (${heures} h)` : j;
 };
+
+// Date et heure d'un rendez-vous, à l'heure de Paris : « mardi 5 janvier 2027 à 14 h 30 ».
+export const dateHeureParis = (iso?: string | null): string => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const jour = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }).format(d);
+  const [h, m] = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Paris' })
+    .format(d)
+    .split(':');
+  return `${jour} à ${Number(h)} h${m === '00' ? '' : ` ${m}`}`;
+};
+
+// Ligne « comment se passe le rendez-vous » du mail de confirmation.
+export const modaliteRdv = (mode?: string | null, lienVisio?: string | null, lieu?: string | null, telContact?: string | null): string => {
+  if (mode === 'VISIO') return lienVisio ? `en visio : ${lien(lienVisio, 'rejoindre la réunion')}` : 'en visio : vous recevrez le lien de connexion dans l’invitation';
+  if (mode === 'PRESENTIEL') return lieu ? `en présentiel : ${lieu}` : '';
+  if (mode === 'TELEPHONE') return telContact ? `par téléphone : je vous appellerai au ${telContact}` : 'par téléphone : je vous appellerai sur le numéro que vous m’avez indiqué';
+  return '';
+};
