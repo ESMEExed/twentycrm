@@ -11,8 +11,9 @@ import { emitEvent, kv } from 'twenty-sdk/logic-function';
 
 import { MAILS } from 'src/constants/universal-identifiers';
 import { MODELES } from 'src/data/mails-modeles';
+import { type Clic, LIBELLE_LIEN, type LienSuivi, estRobot, score, suivreLiens, temperature } from 'src/lib/clics';
 import { api, creerTache, echeanceParis, fermetures, findRecords, getRecord, lireParametres, paramNombre, updateRecord } from 'src/lib/crm';
-import { estOuvre, fromIso, joursOuvresEntre, maintenantParis } from 'src/lib/jours-ouvres';
+import { ajouterJoursOuvres, estOuvre, fromIso, joursOuvresEntre, maintenantParis } from 'src/lib/jours-ouvres';
 import {
   type Valeurs,
   choisirModele,
@@ -284,7 +285,12 @@ type Envoi = {
   tache: { titre: string; cible: { plural: 'opportunities'; id: string } | undefined } | null;
   valeurs: () => Promise<{ v: Valeurs; eligibleCpf: boolean }>;
   fiches: (Rec | null | undefined)[];
+  scorer: boolean; // les clics comptent pour la température de l'opportunité
 };
+
+// Adresse publique des liens suivis (route /clic de l'app)
+export const baseSuivi = (p: Params): string | null =>
+  param(p, 'LIEN_SUIVI_BASE') || process.env.TWENTY_FUNCTIONS_URL?.trim() || null;
 
 const controlerEtEnvoyer = async (e: Envoi): Promise<Resultat> => {
   const { ligne, p, opp, personne, entreprise, code } = e;
@@ -350,7 +356,18 @@ const controlerEtEnvoyer = async (e: Envoi): Promise<Resultat> => {
   let objet = rendreObjet(modele.objet, v);
   const bandeau = test ? `Mail de TEST. Destinataire réel : ${email}. Modèle ${code}.` : undefined;
   if (test) objet = `[TEST CRM] ${objet}`;
-  const corps = habiller(rendreCorps(modele.lignes, v, eligibleCpf), bandeau);
+  const corps = await suivreLiens(habiller(rendreCorps(modele.lignes, v, eligibleCpf), bandeau), baseSuivi(p), {
+    envoiId: ligne.id,
+    oppId: e.scorer ? opp.id : null,
+    reperes: {
+      rdv: v['Lien RDV'],
+      simulateur: v['Lien simulateur'],
+      catalogue: v['Lien catalogue'],
+      questionnaire: v['Lien questionnaire'],
+      programmes: [v['Lien programme'], v.Formation, v['Formations proposées'], v['Formations demandées']].join(' '),
+      visio: opp.lienVisio?.primaryLinkUrl ?? null,
+    },
+  });
 
   await emitEvent({
     eventUniversalIdentifier: MAILS.evenement,
@@ -402,6 +419,7 @@ const envoyerAffaire = async (ligne: Rec, p: Params): Promise<Resultat> => {
     tache: ligne.declencheur === 'LEAD' ? { titre: 'Répondre à la demande', cible: { plural: 'opportunities', id: opp.id } } : null,
     valeurs: () => valeursDuMail(opp, personne, p),
     fiches: [opp],
+    scorer: true,
   });
   if (r.statut === 'ENVOYE') {
     // Premier mail d'un lead : l'opportunité passe seule à l'étape « contacté » de son pipeline
@@ -449,6 +467,7 @@ const envoyerCandidature = async (ligne: Rec, p: Params): Promise<Resultat> => {
       return r;
     },
     fiches: [opp, cand],
+    scorer: false,
   });
 };
 
@@ -483,6 +502,86 @@ export const calculerRelances = async (p: Params): Promise<number> => {
   return n;
 };
 
+// ---------------------------------------------------------------- Clics et lead chaud
+const ETAPES_FERMEES = new Set([
+  'GAGNE', 'SESSION_CONFIRMEE', 'PLANIFICATION', 'SOURCING', 'ENTREE_FORMATION', 'FIN_FORMATION',
+  'EMBAUCHES_CONFIRMEES', 'FACTURE', 'PERDU',
+]);
+
+export const enregistrerClic = async (l: LienSuivi, p: Params, maintenant = new Date()): Promise<string> => {
+  if (estRobot(l.envoyeLe, maintenant)) return 'ignoré (robot de sécurité)';
+  const iso = maintenant.toISOString();
+  const envoi = await getRecord('envoisMail', l.envoiId);
+  if (envoi) {
+    const ligneLien = `${LIBELLE_LIEN[l.type]} : ${l.url}`;
+    const deja = String(envoi.liensCliques ?? '');
+    await updateRecord('envoisMail', l.envoiId, {
+      nbClics: (Number(envoi.nbClics) || 0) + 1,
+      dateDernierClic: iso,
+      liensCliques: deja.includes(ligneLien) ? deja : [deja, ligneLien].filter(Boolean).join('\n'),
+    });
+  }
+  if (!l.oppId) return 'noté';
+  const cle = `clics:${l.oppId}`;
+  const clics = [...((await kv.get<Clic[]>(cle)) ?? []), { date: iso, type: l.type, url: l.url }].slice(-50);
+  await kv.set(cle, clics);
+  const opp = await getRecord('opportunities', l.oppId);
+  if (!opp) return 'noté';
+  const pts = score(clics, maintenant);
+  const temp = temperature(pts);
+  await updateRecord('opportunities', opp.id, { scoreInteret: pts, temperature: temp, dateDernierClic: iso });
+
+  if (temp === 'CHAUD' && !ETAPES_FERMEES.has(etapeDe(opp) ?? '')) {
+    const personne = opp.pointOfContactId ? await getRecord('people', opp.pointOfContactId) : null;
+    const tel = personne?.phones?.primaryPhoneNumber
+      ? `${personne.phones.primaryPhoneCallingCode ?? ''} ${personne.phones.primaryPhoneNumber}`.trim()
+      : 'pas de numéro sur la fiche';
+    const depuis = maintenant.getTime() - 14 * 86_400_000;
+    const recents = clics
+      .filter((c) => new Date(c.date).getTime() >= depuis)
+      .map((c) => `- ${new Date(c.date).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' })} : ${LIBELLE_LIEN[c.type]} (${c.url})`);
+    const rdv = clics.some((c) => c.type === 'RDV');
+    const now = maintenantParis(maintenant);
+    const ouvre = estOuvre(fromIso(now.iso), fermetures(p));
+    await creerTache({
+      titre: `Lead chaud : appeler ${nomComplet(personne?.name) || 'le contact'} (${opp.name})`,
+      corps: [
+        `Score d'intérêt : ${pts} points sur 14 jours (chaud à partir de 5).`,
+        `Téléphone : ${tel}`,
+        '',
+        rdv
+          ? 'Le contact a cliqué sur le lien de prise de RDV : vérifiez s’il a réservé un créneau, sinon appelez-le pour en fixer un.'
+          : 'Le contact a ouvert plusieurs liens : appelez-le aujourd’hui pour proposer un rendez-vous.',
+        '',
+        'Clics récents :',
+        ...recents,
+      ].join('\n'),
+      assigneeId: opp.ownerId,
+      // Le jour même si le clic arrive avant 16 h un jour ouvré, sinon le jour ouvré suivant à 10 h
+      echeance: ouvre && now.heure < 16 ? echeanceParis(now.iso, 18) : echeanceParis(ajouterJoursOuvres(now.iso, 1, fermetures(p)), 10),
+      cible: { plural: 'opportunities', id: opp.id },
+      cleUnique: `chaud:${opp.id}:${Math.floor(maintenant.getTime() / (14 * 86_400_000))}`,
+    });
+    return 'lead chaud';
+  }
+  return temp;
+};
+
+// Une fois par jour : les leads sans nouveau clic refroidissent
+export const refroidir = async (): Promise<number> => {
+  let n = 0;
+  const opps = await findRecords('opportunities', 'temperature[in]:[CHAUD,TIEDE]', 200);
+  for (const opp of opps) {
+    const pts = score((await kv.get<Clic[]>(`clics:${opp.id}`)) ?? []);
+    const temp = temperature(pts);
+    if (temp !== opp.temperature || pts !== opp.scoreInteret) {
+      await updateRecord('opportunities', opp.id, { scoreInteret: pts, temperature: temp });
+      n += 1;
+    }
+  }
+  return n;
+};
+
 // ---------------------------------------------------------------- Passage de la file
 export const traiterFile = async (forcerRelances = false): Promise<Rec> => {
   const p = await lireParametres();
@@ -490,6 +589,7 @@ export const traiterFile = async (forcerRelances = false): Promise<Rec> => {
   const now = maintenantParis();
   if (forcerRelances || ((modeTest(p) || dansFenetre(p)) && !(await kv.get(`relances:${now.iso}`)))) {
     bilan.relances = await calculerRelances(p);
+    bilan.refroidis = await refroidir();
     await kv.set(`relances:${now.iso}`, new Date().toISOString());
   }
   const file = await findRecords('envoisMail', `and(statut[eq]:A_ENVOYER,dateEnvoiPrevue[lte]:${new Date().toISOString()})`, 30);
@@ -502,5 +602,6 @@ export const traiterFile = async (forcerRelances = false): Promise<Rec> => {
       bilan.BLOQUE += 1;
     }
   }
+  bilan.suivi = baseSuivi(p) ? 'actif' : 'inactif (adresse publique inconnue)';
   return bilan;
 };
