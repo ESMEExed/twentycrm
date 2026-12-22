@@ -21,6 +21,7 @@ export const LF_RDV_PLANIFIE = '07157e41-e42c-424d-83f4-b7c4b1900b7e';
 
 // Téléphonie Zadarma
 export const ZADARMA = {
+  lfVerifier: 'd6c38f88-0b2e-49c1-b33c-ab95ab400ef7',
   varCleApi: '636dbd0e-90a2-4e83-a041-360023e7defe',
   varSecretApi: 'd7c095f8-eba6-4c80-aba8-00d4de12d478',
   varTranscription: 'df87934a-cc70-4dc2-a1f3-5765c8b3d919',
