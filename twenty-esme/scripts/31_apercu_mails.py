@@ -1,7 +1,7 @@
 """Génère un aperçu HTML des mails d'un pipeline, remplis avec un exemple fictif.
-Usage : python3 scripts/31_apercu_mails.py  -> docs/apercus/mails_inter.html
-Les textes viennent de docs/mails_inter_proposition.md (source unique)."""
-import html, re, pathlib
+Usage : python3 scripts/31_apercu_mails.py [inter|intra|poei]  -> docs/apercus/mails_<pipeline>.html
+Les textes viennent de docs/mails_<pipeline>_proposition.md (source unique)."""
+import html, re, pathlib, sys
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
 SRC = RACINE / "docs/mails_inter_proposition.md"
@@ -64,9 +64,9 @@ def corps_html(lignes):
     flush_para(); flush_liste()
     return "".join(out)
 
-def lire_mails():
+def lire_mails(src=None):
     mails, etape, quand = [], None, ""
-    lignes = SRC.read_text(encoding="utf-8").splitlines()
+    lignes = (src or SRC).read_text(encoding="utf-8").splitlines()
     i = 0
     while i < len(lignes):
         l = lignes[i]
@@ -102,34 +102,70 @@ h1{font-size:22px;margin:0 0 4px} .intro{color:#4b5563;margin:0 0 24px;max-width
 .brouillon{display:inline-block;background:#fef3c7;color:#92400e;border-radius:4px;padding:1px 6px;font-size:12px;margin-left:6px}
 """
 
+# Exemples propres à l'Intra et à la POEI (ajoutés à l'exemple Inter)
+FORMATIONS_DEMANDEES = ("- HT 200 · ⟦https://esmeexed.github.io/Catalogue_Inter_2027/programmes/HT-200.pdf|Concevez des installations électriques HTA/BT⟧ (3 jours)\n"
+                        "- HT 300 · ⟦https://esmeexed.github.io/Catalogue_Inter_2027/programmes/HT-300.pdf|Maîtrisez l'environnement des postes HTB⟧ (4 jours)")
+PIPELINES = {
+    "inter": {
+        "titre": "Pipeline Inter",
+        "intro": "Exemple fictif : Madame Alice Durand (TEST), responsable maintenance, entreprise TEST Formulaire SARL, 3 participants à la formation HT 300, session à Paris du 14 au 17 décembre 2027. Les textes entre crochets [ ] sont des informations encore vides dans la fiche. Aucun mail n'a été envoyé.",
+        "valeurs": {}, "variantes": PARTICULIERS,
+    },
+    "intra": {
+        "titre": "Pipeline Intra",
+        "intro": "Exemple fictif : Madame Alice Durand (TEST), responsable maintenance, entreprise TEST Industrie SAS, 8 participants, formation dans les locaux du client à Lyon. Les mails « SM » sont les versions sur mesure. Les textes entre crochets [ ] sont des informations encore vides dans la fiche. Aucun mail n'a été envoyé.",
+        "valeurs": {"Entreprise": "TEST Industrie SAS", "Formations demandées": FORMATIONS_DEMANDEES, "Nb participants": "8",
+                    "Lieu de réalisation": "dans vos locaux, 12 rue de l'Exemple, 69007 Lyon", "Dates": "du mardi 9 au jeudi 11 mars 2027",
+                    "Montant": "9 800 €", "Réf. devis": "DEV-TEST-0002",
+                    "Besoin": "- former 8 techniciens à l'exploitation des postes HTA de votre site\n- intégrer vos procédures de consignation et vos équipements dans les exercices"},
+        "variantes": {},
+    },
+    "poei": {
+        "titre": "Pipeline POEI",
+        "intro": "Exemple fictif : Madame Alice Durand (TEST), responsable recrutement chez TEST Industrie SAS, qui recrute 4 techniciens de maintenance électrique à Lyon. Candidat fictif : Karim Benali (TEST), demandeur d'emploi. Les textes entre crochets [ ] sont des informations encore vides dans la fiche. Aucun mail n'a été envoyé.",
+        "valeurs": {"Entreprise": "TEST Industrie SAS", "Poste": "technicien de maintenance électrique", "Ville du poste": "Lyon",
+                    "Nb postes": "4", "Public": "accès technicien",
+                    "Formation": "Technicien de maintenance électrique (parcours POEI)", "Durée": "10 semaines (350 h)",
+                    "Date début": "lundi 1er mars 2027", "Date fin": "vendredi 7 mai 2027", "Lieu": "Lyon"},
+        "variantes": {"CAND": {"Civilité": "Monsieur", "Prénom": "Karim", "Nom": "Benali (TEST)", "Destinataire": "Karim Benali (TEST) · candidat"}},
+    },
+}
+
 def main():
-    mails = lire_mails()
+    nom = sys.argv[1] if len(sys.argv) > 1 else "inter"
+    conf = PIPELINES[nom]
+    src = RACINE / f"docs/mails_{nom}_proposition.md"
+    out = RACINE / f"docs/apercus/mails_{nom}.html"
+    base = {**EXEMPLE, **conf["valeurs"]}
+    mails = lire_mails(src)
     blocs, liens = [], []
     for code, etape, quand, objet, corps in mails:
-        VALEURS.clear(); VALEURS.update(EXEMPLE)
-        suffixe = code.rsplit("_", 1)[-1]
-        VALEURS.update(PARTICULIERS.get(suffixe, {}))
-        liens.append(f'<a href="#{code}">{html.escape(code.replace("INTER_MAIL_", "Mail ").replace("_", "-"))}</a>')
+        VALEURS.clear(); VALEURS.update(base)
+        for cle, val in conf["variantes"].items():
+            if cle in code.split("_"): VALEURS.update(val)
+        court = re.sub(r"^[A-Z]+_MAIL_", "Mail ", code).replace("POEI_CAND_", "Candidat ").replace("_", "-")
+        liens.append(f'<a href="#{code}">{html.escape(court)}</a>')
+        dest = VALEURS.get("Destinataire") or f"{VALEURS['Prénom']} {VALEURS['Nom']} · {VALEURS['Entreprise']}"
         blocs.append(f"""<div class="mail" id="{code}">
 <div class="bandeau"><b>{html.escape(code)}</b> · étape « {html.escape(etape)} » · {html.escape(quand)}</div>
 <div class="entete">
 <div><span class="lbl">De :</span> {html.escape(EXEMPLE['Conseiller'])} (sa boîte mail)<span class="brouillon">Envoi automatique</span></div>
-<div><span class="lbl">À :</span> {html.escape(EXEMPLE['Prénom'])} {html.escape(EXEMPLE['Nom'])} · {html.escape(EXEMPLE['Entreprise'])}</div>
+<div><span class="lbl">À :</span> {html.escape(dest)}</div>
 <div class="objet">{md_inline(re.sub(r"⟦[^|⟧]+\|([^⟧]+)⟧", r"\1", remplir(objet)))}</div>
 </div>
 <div class="corps">{corps_html(corps)}</div>
 </div>""")
     page = f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Aperçu des mails – Pipeline Inter</title>
-<meta name="claude:search" content="Aperçu des mails automatiques du pipeline Inter d'un centre de formation, présentés comme dans une boîte de réception. Chaque mail montre son étape, son objet et son texte rempli avec un exemple fictif. Versions pour les entreprises et pour les particuliers.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Aperçu des mails – {conf["titre"]}</title>
+<meta name="claude:search" content="Aperçu des mails automatiques du {conf["titre"]} d'un centre de formation, présentés comme dans une boîte de réception. Chaque mail montre son étape, son objet et son texte rempli avec un exemple fictif.">
 <style>{CSS}</style></head><body>
-<h1>Aperçu des mails – Pipeline Inter</h1>
-<p class="intro">Exemple fictif : Madame Alice Durand (TEST), responsable maintenance, entreprise TEST Formulaire SARL, 3 participants à la formation HT 300, session à Paris du 14 au 17 décembre 2027. Les textes entre crochets [ ] sont des informations encore vides dans la fiche. Aucun mail n'a été envoyé.</p>
+<h1>Aperçu des mails – {conf["titre"]}</h1>
+<p class="intro">{html.escape(conf["intro"])}</p>
 <nav>{''.join(liens)}</nav>
 {''.join(blocs)}
 </body></html>"""
-    OUT.write_text(page, encoding="utf-8")
-    print(f"{len(mails)} mails -> {OUT}")
+    out.write_text(page, encoding="utf-8")
+    print(f"{len(mails)} mails -> {out}")
 
 if __name__ == "__main__":
     main()
