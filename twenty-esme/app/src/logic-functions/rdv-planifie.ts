@@ -3,7 +3,7 @@
 // et crée la tâche « Préparer le RDV ». Le brief IA sera ajouté avec les agents.
 import { defineLogicFunction } from 'twenty-sdk/define';
 
-import { creerTache, echeanceParis, getRecord, pipelineDe, updateRecord } from 'src/lib/crm';
+import { creerTache, echeanceParis, findRecords, getRecord, pipelineDe, updateRecord } from 'src/lib/crm';
 import { ajouterJoursOuvres, maintenantParis } from 'src/lib/jours-ouvres';
 
 const ETAPE_RDV: Record<string, string> = {
@@ -25,15 +25,18 @@ const handler = async (params: { affaireId: string }) => {
   if (opp.pointOfContactId) {
     await updateRecord('people', opp.pointOfContactId, { dateDernierContact: now });
   }
+  // Une seule tâche par RDV : rien de nouveau si une tâche « Préparer le RDV » de cette affaire n'est pas terminée
+  const titre = `Préparer le RDV : ${opp.name}`;
+  const ouvertes = await findRecords('tasks', `and(title[eq]:"${titre.replace(/"/g, '\\"')}",status[neq]:DONE)`, 1);
+  if (ouvertes.length) return { ok: true, etape: etape ?? null, tache: 'déjà créée' };
   const demain = ajouterJoursOuvres(maintenantParis().iso, 1);
   await creerTache({
-    titre: `Préparer le RDV : ${opp.name}`,
+    titre,
     corps:
       'Relire la fiche et l\'historique, identifier les besoins probables, les formations à proposer et le financement (OPCO). Le brief IA sera ajouté ici automatiquement.',
     assigneeId: opp.ownerId,
     echeance: echeanceParis(demain, 9),
     cible: { plural: 'opportunities', id: opp.id },
-    cleUnique: `preparer-rdv:${opp.id}:${maintenantParis().iso}`, // une seule tâche par jour, même si on clique plusieurs fois
   });
   return { ok: true, etape: etape ?? null };
 };
