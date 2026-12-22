@@ -324,10 +324,13 @@ const controlerEtEnvoyer = async (e: Envoi): Promise<Resultat> => {
     const blanche = listeBlanche(p);
     if (!blanche.length) return bloquer(ligne.id, 'BLOQUE', 'mode test : LISTE_BLANCHE_TEST est vide', extra);
     if (!blanche.includes(email)) {
-      // Pendant les tests, les leads du site internet sont des essais : leurs mails partent vers l'adresse de test
+      // Choix ESME (22/12/2026) : les leads du site internet reçoivent le mail à l'adresse saisie sur le formulaire,
+      // même en mode test. Les autres fiches TEST partent vers l'adresse de test ; les contacts réels sont bloqués.
       const leadSite = personne.sourceLead === 'SITE_WEB';
-      if (!leadSite && !estTest(...e.fiches, personne)) return bloquer(ligne.id, 'BLOQUE', 'mode test : contact réel, aucun envoi', extra);
-      destinataire = blanche[0];
+      if (!leadSite) {
+        if (!estTest(...e.fiches, personne)) return bloquer(ligne.id, 'BLOQUE', 'mode test : contact réel, aucun envoi', extra);
+        destinataire = blanche[0];
+      }
     }
   }
 

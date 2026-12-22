@@ -1,6 +1,6 @@
 # Pipeline Inter : proposition de mails automatiques
 
-> **Statut : installé en MODE TEST.** Pendant les tests, les leads venus du site internet (source « Site web ») sont traités comme des essais : leurs mails partent vers l'adresse de test.
+> **Statut : installé en MODE TEST.** Choix ESME du 22/12/2026 : même en mode test, les leads venus du site internet (source « Site web ») reçoivent le mail à l'adresse saisie sur le formulaire.
 > Les mails partent seulement pour les fiches TEST, vers l'adresse de test.
 > Les textes restent des propositions : modifiez-les librement, puis relancez `scripts/35_gen_mails_app.py` et `npx twenty app apply`.
 > Chaque mail (prévu, envoyé, bloqué, annulé) est visible dans Twenty, objet « Envois de mails ».
