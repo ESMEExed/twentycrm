@@ -10,8 +10,13 @@ const handler = async () => {
   const solde = await appelApi('GET', '/v1/info/balance/', {}, cles);
   if (solde.status !== 'success') return { ok: false, message: `Zadarma refuse les clés : ${solde.message ?? 'erreur inconnue'}` };
   const postes = await appelApi('GET', '/v1/pbx/internal/', {}, cles);
+  const numeros = await appelApi('GET', '/v1/direct_numbers/', {}, cles);
   return {
     ok: true,
+    numerosPublics:
+      numeros.status === 'success'
+        ? (numeros.info ?? []).map((n: any) => ({ numero: n.number, statut: n.status, renvoiVers: n.receive_calls ?? n.sip ?? null }))
+        : `aucun (${numeros.message ?? 'non disponible'})`,
     solde: `${solde.balance} ${solde.currency}`,
     standard: postes.status === 'success' ? postes.pbx_id : null,
     postes: postes.status === 'success' ? postes.numbers : [],
