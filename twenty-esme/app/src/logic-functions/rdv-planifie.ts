@@ -33,6 +33,7 @@ const handler = async (params: { affaireId: string }) => {
     assigneeId: opp.ownerId,
     echeance: echeanceParis(demain, 9),
     cible: { plural: 'opportunities', id: opp.id },
+    cleUnique: `preparer-rdv:${opp.id}:${maintenantParis().iso}`, // une seule tâche par jour, même si on clique plusieurs fois
   });
   return { ok: true, etape: etape ?? null };
 };
