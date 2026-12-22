@@ -1,7 +1,8 @@
 # Pipeline Intra : proposition de mails automatiques
 
-> **Statut : PROPOSITION à relire et corriger.** Rien n'est installé ni envoyé.
-> Les textes ci-dessous sont des propositions : modifiez-les librement.
+> **Statut : installé en MODE TEST.** Les mails partent seulement pour les fiches TEST, vers l'adresse de test.
+> Les textes restent des propositions : modifiez-les librement, puis relancez `scripts/35_gen_mails_app.py` et `npx twenty app apply`.
+> Chaque mail (prévu, envoyé, bloqué, annulé) est visible dans Twenty, objet « Envois de mails ».
 
 ## Le parcours
 

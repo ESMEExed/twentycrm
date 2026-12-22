@@ -1,33 +1,69 @@
 // Mails automatiques : choix du modèle et mise en forme (fonctions pures, testées).
-// Les textes viennent de src/data/mails-inter.ts (généré depuis docs/mails_inter_proposition.md).
-import { MAILS_INTER } from 'src/data/mails-inter';
+// Les textes viennent de src/data/mails-modeles.ts (généré depuis docs/mails_*_proposition.md).
+import { MODELES } from 'src/data/mails-modeles';
 
-// ---------------------------------------------------------------- Déclencheurs
-// Étapes du pipeline Inter qui envoient un mail, et relances calculées chaque jour.
-export const DECLENCHEURS_ETAPE = [
-  'LEAD',
-  'LEAD_IDENTIFIE',
-  'RDV_PLANIFIE',
-  'QUALIFIE',
-  'DEVIS_ENVOYE',
-  'FINANCEMENT_EN_COURS',
-  'GAGNE',
-  'SESSION_CONFIRMEE',
-  'FIN_FORMATION',
-  'PERDU',
-] as const;
+// ---------------------------------------------------------------- Pipelines
+// Pour chaque dispositif : champ d'étape, étapes qui envoient un mail, étape suivante après le
+// premier mail d'un lead, et relances calculées chaque jour (en jours ouvrés).
+type RelanceConf = { etape: string; apres: string[]; jours: number };
+export type ConfPipeline = {
+  champ: string;
+  etapes: string[];
+  apresPremierMail: Record<string, string>;
+  relances: Record<string, RelanceConf>;
+};
 
-export const RELANCES = {
-  RELANCE_LEAD: { etape: 'CONTACTE', apres: ['INTER_MAIL_1', 'INTER_MAIL_1_DE', 'INTER_MAIL_1_SAL', 'INTER_MAIL_1_AUT'], jours: 3 },
-  RELANCE_FROID_1: { etape: 'CONTACTE', apres: ['INTER_MAIL_3'], jours: 5 },
-  RELANCE_FROID_2: { etape: 'CONTACTE', apres: ['INTER_MAIL_3'], jours: 10 },
-  RELANCE_DEVIS: { etape: 'DEVIS_ENVOYE', apres: ['INTER_MAIL_8', 'INTER_MAIL_8_PART'], jours: 5 },
-} as const;
-export type Relance = keyof typeof RELANCES;
+export const PIPELINES_MAILS: Record<string, ConfPipeline> = {
+  INTER: {
+    champ: 'etapeInter',
+    etapes: ['LEAD', 'LEAD_IDENTIFIE', 'RDV_PLANIFIE', 'QUALIFIE', 'DEVIS_ENVOYE', 'FINANCEMENT_EN_COURS', 'GAGNE', 'SESSION_CONFIRMEE', 'FIN_FORMATION', 'PERDU'],
+    apresPremierMail: { LEAD: 'CONTACTE', LEAD_IDENTIFIE: 'CONTACTE' },
+    relances: {
+      RELANCE_LEAD: { etape: 'CONTACTE', apres: ['INTER_MAIL_1', 'INTER_MAIL_1_DE', 'INTER_MAIL_1_SAL', 'INTER_MAIL_1_AUT'], jours: 3 },
+      RELANCE_FROID_1: { etape: 'CONTACTE', apres: ['INTER_MAIL_3'], jours: 5 },
+      RELANCE_FROID_2: { etape: 'CONTACTE', apres: ['INTER_MAIL_3'], jours: 10 },
+      RELANCE_DEVIS: { etape: 'DEVIS_ENVOYE', apres: ['INTER_MAIL_8', 'INTER_MAIL_8_PART'], jours: 5 },
+    },
+  },
+  INTRA: {
+    champ: 'etapeIntra',
+    etapes: ['LEAD', 'RDV_DECOUVERTE', 'ANALYSE_BESOIN', 'PROPOSITION_ENVOYEE', 'GAGNE', 'PLANIFICATION', 'FIN_FORMATION', 'PERDU'],
+    apresPremierMail: { LEAD: 'CONTACTE' },
+    relances: {
+      RELANCE_LEAD: { etape: 'CONTACTE', apres: ['INTRA_MAIL_1'], jours: 3 },
+      RELANCE_FROID_1: { etape: 'CONTACTE', apres: ['INTRA_MAIL_2'], jours: 5 },
+      RELANCE_FROID_2: { etape: 'CONTACTE', apres: ['INTRA_MAIL_2'], jours: 10 },
+      RELANCE_DEVIS: { etape: 'PROPOSITION_ENVOYEE', apres: ['INTRA_MAIL_8', 'INTRA_MAIL_8_SM'], jours: 5 },
+    },
+  },
+  POEI: {
+    champ: 'etapePoei',
+    etapes: ['OFFRE_REPEREE', 'RDV_PLANIFIE', 'BESOIN_VALIDE', 'MONTAGE_FINANCEMENT', 'GAGNE', 'SOURCING', 'ENTREE_FORMATION', 'FIN_FORMATION', 'EMBAUCHES_CONFIRMEES', 'PERDU'],
+    apresPremierMail: { OFFRE_REPEREE: 'ENTREPRISE_CONTACTEE' },
+    relances: {
+      RELANCE_FROID_1: { etape: 'ENTREPRISE_CONTACTEE', apres: ['POEI_MAIL_1'], jours: 5 },
+      RELANCE_FROID_2: { etape: 'ENTREPRISE_CONTACTEE', apres: ['POEI_MAIL_1'], jours: 10 },
+    },
+  },
+};
+
+// Statuts de candidature POEI qui envoient un mail au candidat.
+export const MAILS_CANDIDAT: Record<string, string> = {
+  A_QUALIFIER: 'POEI_CAND_1',
+  PRESELECTIONNE: 'POEI_CAND_2',
+  ENTRETIEN: 'POEI_CAND_3',
+  RETENU: 'POEI_CAND_4',
+  NON_RETENU: 'POEI_CAND_5',
+};
+
+export const etapeDe = (opp: Record<string, any>): string | undefined => {
+  const conf = PIPELINES_MAILS[opp?.dispositif];
+  return conf ? opp[conf.champ] ?? undefined : undefined;
+};
 
 // Étape où l'opportunité doit encore être au moment de l'envoi (sinon le mail est annulé).
-export const etapeAttendue = (declencheur: string): string =>
-  declencheur in RELANCES ? RELANCES[declencheur as Relance].etape : declencheur;
+export const etapeAttendue = (dispositif: string, declencheur: string): string =>
+  PIPELINES_MAILS[dispositif]?.relances[declencheur]?.etape ?? declencheur;
 
 // ---------------------------------------------------------------- Cible
 export type Cible = 'ENTREPRISE' | 'DE' | 'SAL' | 'AUT';
@@ -39,22 +75,19 @@ export const cibleDe = (personne: { typeContact?: string | null; statutPro?: str
   return 'AUT';
 };
 
-const NUMERO: Record<string, number> = {
-  RDV_PLANIFIE: 6,
-  QUALIFIE: 7,
-  DEVIS_ENVOYE: 8,
-  RELANCE_DEVIS: 9,
-  FINANCEMENT_EN_COURS: 10,
-  GAGNE: 11,
-  SESSION_CONFIRMEE: 12,
-  FIN_FORMATION: 13,
-  PERDU: 14,
+export type Contexte = { cible: Cible; surMesure?: boolean; froid?: boolean };
+type Choix = { code: string } | { refus: string };
+
+const existe = (code: string): Choix => (MODELES[code] ? { code } : { refus: `modèle ${code} introuvable` });
+const PAS_FROID_PARTICULIER = { refus: 'prospection à froid interdite vers un particulier' };
+
+const NUMERO_INTER: Record<string, number> = {
+  RDV_PLANIFIE: 6, QUALIFIE: 7, DEVIS_ENVOYE: 8, RELANCE_DEVIS: 9, FINANCEMENT_EN_COURS: 10,
+  GAGNE: 11, SESSION_CONFIRMEE: 12, FIN_FORMATION: 13, PERDU: 14,
 };
 
-// Code du modèle à envoyer, ou une raison de ne rien envoyer.
-export const choisirModele = (declencheur: string, cible: Cible): { code: string } | { refus: string } => {
+const choisirInter = (declencheur: string, { cible }: Contexte): Choix => {
   const part = cible !== 'ENTREPRISE';
-  const existe = (code: string) => (MAILS_INTER[code] ? { code } : { refus: `modèle ${code} introuvable` });
   switch (declencheur) {
     case 'LEAD':
       return existe(part ? `INTER_MAIL_1_${cible}` : 'INTER_MAIL_1');
@@ -63,16 +96,62 @@ export const choisirModele = (declencheur: string, cible: Cible): { code: string
     case 'LEAD_IDENTIFIE':
     case 'RELANCE_FROID_1':
     case 'RELANCE_FROID_2':
-      if (part) return { refus: 'prospection à froid interdite vers un particulier' };
+      if (part) return PAS_FROID_PARTICULIER;
       return existe({ LEAD_IDENTIFIE: 'INTER_MAIL_3', RELANCE_FROID_1: 'INTER_MAIL_4', RELANCE_FROID_2: 'INTER_MAIL_5' }[declencheur]);
     default: {
-      const n = NUMERO[declencheur];
+      const n = NUMERO_INTER[declencheur];
       if (!n) return { refus: `pas de mail pour « ${declencheur} »` };
       if (!part) return existe(`INTER_MAIL_${n}`);
       if (n === 10) return existe(`INTER_MAIL_10_${cible}`);
       return existe(`INTER_MAIL_${n}_PART`);
     }
   }
+};
+
+// Intra : le client est toujours une entreprise. « Sur mesure » a ses propres mails à 4 étapes.
+const NUMERO_INTRA: Record<string, number> = {
+  RDV_DECOUVERTE: 6, ANALYSE_BESOIN: 7, PROPOSITION_ENVOYEE: 8, RELANCE_DEVIS: 9, GAGNE: 10,
+  PLANIFICATION: 11, FIN_FORMATION: 12, PERDU: 13,
+};
+const SUR_MESURE_INTRA = new Set([6, 7, 8, 11]);
+
+const choisirIntra = (declencheur: string, { surMesure, froid }: Contexte): Choix => {
+  switch (declencheur) {
+    case 'LEAD':
+      return existe(froid ? 'INTRA_MAIL_2' : 'INTRA_MAIL_1');
+    case 'RELANCE_LEAD':
+      return existe('INTRA_MAIL_3');
+    case 'RELANCE_FROID_1':
+      return existe('INTRA_MAIL_4');
+    case 'RELANCE_FROID_2':
+      return existe('INTRA_MAIL_5');
+    default: {
+      const n = NUMERO_INTRA[declencheur];
+      if (!n) return { refus: `pas de mail pour « ${declencheur} »` };
+      return existe(surMesure && SUR_MESURE_INTRA.has(n) ? `INTRA_MAIL_${n}_SM` : `INTRA_MAIL_${n}`);
+    }
+  }
+};
+
+const NUMERO_POEI: Record<string, number> = {
+  OFFRE_REPEREE: 1, RELANCE_FROID_1: 2, RELANCE_FROID_2: 3, RDV_PLANIFIE: 4, BESOIN_VALIDE: 5,
+  MONTAGE_FINANCEMENT: 6, GAGNE: 7, SOURCING: 8, ENTREE_FORMATION: 9, FIN_FORMATION: 10,
+  EMBAUCHES_CONFIRMEES: 11, PERDU: 12,
+};
+
+const choisirPoei = (declencheur: string, { cible }: Contexte): Choix => {
+  const n = NUMERO_POEI[declencheur];
+  if (!n) return { refus: `pas de mail pour « ${declencheur} »` };
+  if (n <= 3 && cible !== 'ENTREPRISE') return PAS_FROID_PARTICULIER;
+  return existe(`POEI_MAIL_${n}`);
+};
+
+// Code du modèle à envoyer, ou une raison de ne rien envoyer.
+export const choisirModele = (dispositif: string, declencheur: string, ctx: Contexte): Choix => {
+  if (dispositif === 'INTER') return choisirInter(declencheur, ctx);
+  if (dispositif === 'INTRA') return choisirIntra(declencheur, ctx);
+  if (dispositif === 'POEI') return choisirPoei(declencheur, ctx);
+  return { refus: `pas de mails automatiques pour le dispositif ${dispositif}` };
 };
 
 // ---------------------------------------------------------------- Mise en forme

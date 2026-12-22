@@ -1,4 +1,4 @@
-// Mails automatiques du pipeline Inter : file d'attente (objet « Envoi de mail »), contrôles,
+// Mails automatiques (Inter, Intra, POEI et candidats POEI) : file d'attente (objet « Envoi de mail »), contrôles,
 // mise en forme avec les données du CRM, puis envoi par le workflow « Envoi des mails automatiques ».
 //
 // Contrôles avant chaque envoi (sinon la ligne passe en « Bloqué » avec le motif) :
@@ -10,7 +10,7 @@
 import { emitEvent, kv } from 'twenty-sdk/logic-function';
 
 import { MAILS } from 'src/constants/universal-identifiers';
-import { MAILS_INTER } from 'src/data/mails-inter';
+import { MODELES } from 'src/data/mails-modeles';
 import { api, creerTache, echeanceParis, fermetures, findRecords, getRecord, lireParametres, paramNombre, updateRecord } from 'src/lib/crm';
 import { estOuvre, fromIso, joursOuvresEntre, maintenantParis } from 'src/lib/jours-ouvres';
 import {
@@ -22,12 +22,13 @@ import {
   dateLongue,
   duree,
   etapeAttendue,
+  etapeDe,
   euros,
   habiller,
   lien,
+  MAILS_CANDIDAT,
   modaliteRdv,
-  RELANCES,
-  type Relance,
+  PIPELINES_MAILS,
   rendreCorps,
   rendreObjet,
   variablesManquantes,
@@ -39,6 +40,7 @@ type Params = Map<string, Rec>;
 const LIBELLES: Record<string, Record<string, string>> = {
   civilite: { MADAME: 'Madame', MONSIEUR: 'Monsieur' },
   lieu: { PARIS: 'Paris', LYON: 'Lyon', SITE_CLIENT: 'dans vos locaux' },
+  publicPoei: { ACCES_INGENIEUR: 'accès ingénieur', ACCES_TECHNICIEN: 'accès technicien' },
   creneau: { JOURNEE: 'journée complète', MATIN: 'matin', APRES_MIDI: 'après-midi' },
   domaine: {
     ENERGIES_SERVICES: 'énergies & services',
@@ -73,21 +75,34 @@ const estTest = (...recs: (Rec | null | undefined)[]) =>
 const nomComplet = (n: any) => [n?.firstName, n?.lastName].filter(Boolean).join(' ').trim();
 
 // ---------------------------------------------------------------- File d'attente
-// Une seule ligne par opportunité et déclencheur (un mail ne part jamais deux fois).
-export const mettreEnFile = async (opp: Rec, declencheur: string): Promise<string | null> => {
-  const cle = `mailq:${opp.id}:${declencheur}`;
+// Une seule ligne par opportunité (ou candidature) et déclencheur : un mail ne part jamais deux fois.
+const ajouterALaFile = async (cle: string, ligne: Rec): Promise<string | null> => {
   if (await kv.get(cle)) return null;
   const res: any = await api.post('/rest/envoisMail', {
-    name: `${declencheur} · ${opp.name ?? ''}`.slice(0, 200),
+    ...ligne,
+    name: String(ligne.name).slice(0, 200),
     statut: 'A_ENVOYER',
-    declencheur,
-    affaireId: opp.id,
-    contactId: opp.pointOfContactId ?? null,
     dateEnvoiPrevue: new Date().toISOString(),
   });
   await kv.set(cle, new Date().toISOString());
   return (Object.values(res?.data ?? {})[0] as Rec)?.id ?? null;
 };
+
+export const mettreEnFile = (opp: Rec, declencheur: string) =>
+  ajouterALaFile(`mailq:${opp.id}:${declencheur}`, {
+    name: `${declencheur} · ${opp.name ?? ''}`,
+    declencheur,
+    affaireId: opp.id,
+    contactId: opp.pointOfContactId ?? null,
+  });
+
+export const mettreCandidatureEnFile = (cand: Rec, statut: string) =>
+  ajouterALaFile(`mailq:${cand.id}:${statut}`, {
+    name: `Candidature ${statut} · ${cand.name ?? ''}`,
+    declencheur: `CANDIDATURE_${statut}`,
+    candidatureId: cand.id,
+    contactId: cand.personneId ?? null,
+  });
 
 // ---------------------------------------------------------------- Données du mail
 const prochainesSessions = async (formationId: string, aujourdhui: string, n = 3): Promise<Rec[]> => {
@@ -139,10 +154,31 @@ const lienCatalogue = (p: Params, domaine?: string | null) => {
   return general ? lien(general, 'notre catalogue') : '';
 };
 
+const adresse = (a: Rec | null | undefined): string =>
+  [a?.addressStreet1, a?.addressStreet2, [a?.addressPostcode, a?.addressCity].filter(Boolean).join(' ')]
+    .map((x) => String(x ?? '').trim())
+    .filter(Boolean)
+    .join(', ');
+
 export const valeursDuMail = async (opp: Rec, personne: Rec | null, p: Params): Promise<{ v: Valeurs; eligibleCpf: boolean }> => {
   const aujourdhui = maintenantParis().iso;
   const entreprise = opp.companyId ? await getRecord('companies', opp.companyId) : null;
-  const formation = opp.formationId ? await getRecord('formations', opp.formationId) : null;
+  const lignes = opp.id ? await findRecords('lignesFormation', `affaireId[eq]:${opp.id}`, 20) : [];
+  const formationsLignes: Rec[] = [];
+  for (const l of lignes) {
+    if (l.formationId && !formationsLignes.some((f) => f.id === l.formationId)) {
+      const f = await getRecord('formations', l.formationId);
+      if (f) formationsLignes.push(f);
+    }
+  }
+  const formation = opp.formationId ? await getRecord('formations', opp.formationId) : formationsLignes[0] ?? null;
+  const demandees = formationsLignes.length ? formationsLignes : formation ? [formation] : [];
+  const besoin = lignes.map((l) => String(l.demandeSurMesure ?? '').trim()).filter(Boolean);
+  let posteVise = String(opp.posteVise ?? '').trim();
+  if (opp.dispositif === 'POEI' && !posteVise && opp.id) {
+    const [offre] = await findRecords('offresEmploi', `affairePoeiId[eq]:${opp.id}`, 1);
+    posteVise = String(offre?.name ?? '').trim();
+  }
   const session = opp.sessionId ? await getRecord('sessionsFormation', opp.sessionId) : null;
   const [conseiller] = opp.ownerId ? await findRecords('conseillers', `membreId[eq]:${opp.ownerId}`, 1) : [];
   const membre = opp.ownerId ? await getRecord('workspaceMembers', opp.ownerId) : null;
@@ -164,7 +200,20 @@ export const valeursDuMail = async (opp: Rec, personne: Rec | null, p: Params): 
     Civilité: civilite || personne?.name?.firstName || '',
     Prénom: personne?.name?.firstName ?? '',
     Nom: personne?.name?.lastName ?? '',
-    Poste: personne?.jobTitle ?? '',
+    Poste: opp.dispositif === 'POEI' ? posteVise : personne?.jobTitle ?? '',
+    'Ville du poste': opp.villePoste ?? '',
+    'Nb postes': opp.nbPostes ? String(opp.nbPostes) : '',
+    Public: lib('publicPoei', opp.publicPoei),
+    'Formations demandées': demandees.length
+      ? demandees.map((f) => `- ${f.code ? `${f.code} · ` : ''}${lienFormation(f)}${f.dureeJours ? ` (${duree(f.dureeJours, null)})` : ''}`).join('\n')
+      : '- à définir ensemble lors de notre échange',
+    Besoin: besoin.map((b) => `- ${b}`).join('\n'),
+    'Lieu de réalisation': adresse(opp.lieuRealisation),
+    Dates: opp.dateEntreeFormation
+      ? `du ${dateLongue(opp.dateEntreeFormation)}${opp.dateFinFormation ? ` au ${dateLongue(opp.dateFinFormation)}` : ''}`
+      : session?.dateDebut
+        ? `du ${dateLongue(session.dateDebut)} au ${dateLongue(session.dateFin)}`
+        : '',
     Entreprise: entreprise?.name ?? '',
     Secteur: entreprise?.secteur ?? '',
     OPCO: lib('opco', entreprise?.opco),
@@ -222,38 +271,38 @@ export const dansFenetre = (p: Params, now = maintenantParis()): boolean => {
   return estOuvre(fromIso(now.iso), fermetures(p)) && t >= debut && t < fin;
 };
 
-export const envoyerLigne = async (ligne: Rec, p: Params): Promise<Resultat> => {
+// Contrôles communs, mise en forme et envoi. « source » : l'opportunité ou la candidature (clé d'unicité).
+type Envoi = {
+  ligne: Rec;
+  p: Params;
+  sourceId: string;
+  opp: Rec;
+  personne: Rec;
+  entreprise: Rec | null;
+  code: string;
+  particulier: boolean;
+  tache: { titre: string; cible: { plural: 'opportunities'; id: string } | undefined } | null;
+  valeurs: () => Promise<{ v: Valeurs; eligibleCpf: boolean }>;
+  fiches: (Rec | null | undefined)[];
+};
+
+const controlerEtEnvoyer = async (e: Envoi): Promise<Resultat> => {
+  const { ligne, p, opp, personne, entreprise, code } = e;
   const test = modeTest(p);
-  if (!test && !dansFenetre(p)) return { statut: 'ATTENTE' };
-
-  const opp = ligne.affaireId ? await getRecord('opportunities', ligne.affaireId) : null;
-  if (!opp) return bloquer(ligne.id, 'ANNULE', 'opportunité introuvable');
-  if (opp.dispositif !== 'INTER') return bloquer(ligne.id, 'ANNULE', "l'opportunité n'est plus en Inter");
-  const attendue = etapeAttendue(ligne.declencheur);
-  if (opp.etapeInter !== attendue) return bloquer(ligne.id, 'ANNULE', `l'opportunité n'est plus à l'étape ${attendue}`);
-
-  const personne = opp.pointOfContactId ? await getRecord('people', opp.pointOfContactId) : null;
-  if (!personne) return bloquer(ligne.id, 'BLOQUE', 'aucun contact principal sur l’opportunité');
-  const extra = { contactId: personne.id, modeTest: test };
-  const entreprise = opp.companyId ? await getRecord('companies', opp.companyId) : null;
-  const cible = cibleDe(personne);
-  const choix = choisirModele(ligne.declencheur, cible);
-  if ('refus' in choix) return bloquer(ligne.id, 'BLOQUE', choix.refus, extra);
-  const code = choix.code;
-  Object.assign(extra, { codeMail: code });
+  const extra: Rec = { contactId: personne.id, modeTest: test, codeMail: code };
 
   // Contrôles RGPD et listes
   if (personne.nePlusContacter) return bloquer(ligne.id, 'BLOQUE', 'contact « Ne plus contacter »', extra);
   if (entreprise?.nePasProspecter) return bloquer(ligne.id, 'BLOQUE', 'entreprise « Ne pas prospecter »', extra);
-  if (cible !== 'ENTREPRISE' && !(personne.consentementProspection && personne.dateConsentement)) {
-    if (ligne.declencheur === 'LEAD') {
+  if (e.particulier && !(personne.consentementProspection && personne.dateConsentement)) {
+    if (e.tache) {
       await creerTache({
-        titre: `Répondre à la demande : ${nomComplet(personne.name)}`,
-        corps: "Particulier sans consentement aux mails automatiques : répondre vous-même à sa demande.",
+        titre: `${e.tache.titre} : ${nomComplet(personne.name)}`,
+        corps: 'Particulier sans accord pour les mails automatiques : lui écrire vous-même.',
         assigneeId: opp.ownerId,
         echeance: echeanceParis(maintenantParis().iso, 17),
-        cible: { plural: 'opportunities', id: opp.id },
-        cleUnique: `repondre:${opp.id}`,
+        cible: e.tache.cible,
+        cleUnique: `repondre:${e.sourceId}:${code}`,
       });
     }
     return bloquer(ligne.id, 'BLOQUE', 'particulier sans consentement (case + date)', extra);
@@ -269,15 +318,15 @@ export const envoyerLigne = async (ligne: Rec, p: Params): Promise<Resultat> => 
     const blanche = listeBlanche(p);
     if (!blanche.length) return bloquer(ligne.id, 'BLOQUE', 'mode test : LISTE_BLANCHE_TEST est vide', extra);
     if (!blanche.includes(email)) {
-      if (!estTest(opp, personne)) return bloquer(ligne.id, 'BLOQUE', 'mode test : contact réel, aucun envoi', extra);
+      if (!estTest(...e.fiches, personne)) return bloquer(ligne.id, 'BLOQUE', 'mode test : contact réel, aucun envoi', extra);
       destinataire = blanche[0];
     }
   }
 
-  if (await kv.get(`mail:${opp.id}:${code}`)) return bloquer(ligne.id, 'ANNULE', `mail ${code} déjà envoyé`, extra);
+  if (await kv.get(`mail:${e.sourceId}:${code}`)) return bloquer(ligne.id, 'ANNULE', `mail ${code} déjà envoyé`, extra);
 
-  // Mise en forme
-  const modele = MAILS_INTER[code];
+  // Le mail de confirmation d'un rendez-vous attend que la date soit saisie
+  const modele = MODELES[code];
   if (modele.lignes.some((l) => l.includes('{Date RDV}')) && !opp.dateRdv) {
     await creerTache({
       titre: `Renseigner la date du RDV : ${opp.name}`,
@@ -289,9 +338,13 @@ export const envoyerLigne = async (ligne: Rec, p: Params): Promise<Resultat> => 
     });
     return { statut: 'ATTENTE' };
   }
-  const { v, eligibleCpf } = await valeursDuMail(opp, personne, p);
+
+  // Mise en forme
+  const { v, eligibleCpf } = await e.valeurs();
   const essentiels = [...new Set([...variablesManquantes(modele.objet, v), ...variablesManquantes('{Nom}{Conseiller}', v)])];
-  if (code === 'INTER_MAIL_3' && !(v['Formations proposées'] ?? '').trim()) essentiels.push('Formations proposées');
+  if (modele.lignes.some((l) => l.includes('{Formations proposées}')) && !(v['Formations proposées'] ?? '').trim()) {
+    essentiels.push('Formations proposées');
+  }
   if (essentiels.length) return bloquer(ligne.id, 'BLOQUE', `informations manquantes : ${essentiels.join(', ')}`, extra);
 
   let objet = rendreObjet(modele.objet, v);
@@ -304,7 +357,7 @@ export const envoyerLigne = async (ligne: Rec, p: Params): Promise<Resultat> => 
     id: ligne.id,
     properties: { envoiId: ligne.id, destinataire, objet, corps, expediteurMembreId: opp.ownerId },
   });
-  await kv.set(`mail:${opp.id}:${code}`, new Date().toISOString());
+  await kv.set(`mail:${e.sourceId}:${code}`, new Date().toISOString());
   await updateRecord('envoisMail', ligne.id, {
     ...extra,
     statut: 'ENVOYE',
@@ -314,12 +367,94 @@ export const envoyerLigne = async (ligne: Rec, p: Params): Promise<Resultat> => 
     corps,
     dateEnvoi: new Date().toISOString(),
   });
-
-  // Premier mail d'un lead : l'opportunité passe seule en « Contacté »
-  const maj: Rec = { dateDernierContact: new Date().toISOString() };
-  if (ligne.declencheur === 'LEAD' || ligne.declencheur === 'LEAD_IDENTIFIE') maj.etapeInter = 'CONTACTE';
-  await updateRecord('opportunities', opp.id, maj);
   return { statut: 'ENVOYE' };
+};
+
+// Mail d'une étape d'opportunité (Inter, Intra, POEI)
+const envoyerAffaire = async (ligne: Rec, p: Params): Promise<Resultat> => {
+  const opp = ligne.affaireId ? await getRecord('opportunities', ligne.affaireId) : null;
+  if (!opp) return bloquer(ligne.id, 'ANNULE', 'opportunité introuvable');
+  const conf = PIPELINES_MAILS[opp.dispositif];
+  if (!conf) return bloquer(ligne.id, 'ANNULE', `pas de mails automatiques pour le dispositif ${opp.dispositif}`);
+  const attendue = etapeAttendue(opp.dispositif, ligne.declencheur);
+  if (etapeDe(opp) !== attendue) return bloquer(ligne.id, 'ANNULE', `l'opportunité n'est plus à l'étape ${attendue}`);
+
+  const personne = opp.pointOfContactId ? await getRecord('people', opp.pointOfContactId) : null;
+  if (!personne) return bloquer(ligne.id, 'BLOQUE', 'aucun contact principal sur l’opportunité');
+  const entreprise = opp.companyId ? await getRecord('companies', opp.companyId) : null;
+  const cible = cibleDe(personne);
+  const choix = choisirModele(opp.dispositif, ligne.declencheur, {
+    cible,
+    surMesure: opp.surMesure === true,
+    froid: personne.sourceLead === 'PROSPECTION_SORTANTE',
+  });
+  if ('refus' in choix) return bloquer(ligne.id, 'BLOQUE', choix.refus, { contactId: personne.id });
+
+  const r = await controlerEtEnvoyer({
+    ligne,
+    p,
+    sourceId: opp.id,
+    opp,
+    personne,
+    entreprise,
+    code: choix.code,
+    particulier: cible !== 'ENTREPRISE',
+    tache: ligne.declencheur === 'LEAD' ? { titre: 'Répondre à la demande', cible: { plural: 'opportunities', id: opp.id } } : null,
+    valeurs: () => valeursDuMail(opp, personne, p),
+    fiches: [opp],
+  });
+  if (r.statut === 'ENVOYE') {
+    // Premier mail d'un lead : l'opportunité passe seule à l'étape « contacté » de son pipeline
+    const maj: Rec = { dateDernierContact: new Date().toISOString() };
+    const suivante = conf.apresPremierMail[ligne.declencheur];
+    if (suivante) maj[conf.champ] = suivante;
+    await updateRecord('opportunities', opp.id, maj);
+  }
+  return r;
+};
+
+// Mail au candidat d'une POEI, selon le statut de sa candidature
+const envoyerCandidature = async (ligne: Rec, p: Params): Promise<Resultat> => {
+  const cand = await getRecord('candidatures', ligne.candidatureId);
+  if (!cand) return bloquer(ligne.id, 'ANNULE', 'candidature introuvable');
+  const statut = String(ligne.declencheur).replace(/^CANDIDATURE_/, '');
+  if ((cand.statut ?? 'A_QUALIFIER') !== statut) return bloquer(ligne.id, 'ANNULE', 'le statut de la candidature a changé');
+  const code = MAILS_CANDIDAT[statut];
+  if (!code || !MODELES[code]) return bloquer(ligne.id, 'BLOQUE', `pas de mail pour le statut ${statut}`);
+
+  const personne = cand.personneId ? await getRecord('people', cand.personneId) : null;
+  if (!personne) return bloquer(ligne.id, 'BLOQUE', 'aucun candidat sur la candidature');
+  const poste = cand.posteId ? await getRecord('offresEmploi', cand.posteId) : null;
+  if (!poste) return bloquer(ligne.id, 'BLOQUE', 'aucun poste POEI sur la candidature', { contactId: personne.id });
+  const opp = poste.affairePoeiId ? await getRecord('opportunities', poste.affairePoeiId) : null;
+  if (!opp) return bloquer(ligne.id, 'BLOQUE', 'le poste POEI n’est relié à aucune opportunité POEI (il faut un porteur)', { contactId: personne.id });
+  const entreprise = poste.entrepriseId ? await getRecord('companies', poste.entrepriseId) : null;
+  await updateRecord('envoisMail', ligne.id, { affaireId: opp.id });
+
+  return controlerEtEnvoyer({
+    ligne,
+    p,
+    sourceId: cand.id,
+    opp,
+    personne,
+    entreprise: null, // « Ne pas prospecter » vise la prospection de l'entreprise, pas les réponses aux candidats
+    code,
+    particulier: true,
+    tache: { titre: 'Écrire au candidat', cible: { plural: 'opportunities', id: opp.id } },
+    valeurs: async () => {
+      const r = await valeursDuMail(opp, personne, p);
+      r.v.Poste = String(poste.name ?? '').trim() || r.v.Poste;
+      r.v['Ville du poste'] = String(poste.ville ?? '').trim() || r.v['Ville du poste'];
+      r.v.Entreprise = entreprise?.name ?? r.v.Entreprise;
+      return r;
+    },
+    fiches: [opp, cand],
+  });
+};
+
+export const envoyerLigne = async (ligne: Rec, p: Params): Promise<Resultat> => {
+  if (!modeTest(p) && !dansFenetre(p)) return { statut: 'ATTENTE' };
+  return ligne.candidatureId ? envoyerCandidature(ligne, p) : envoyerAffaire(ligne, p);
 };
 
 // ---------------------------------------------------------------- Relances (une fois par jour)
@@ -327,18 +462,22 @@ export const calculerRelances = async (p: Params): Promise<number> => {
   const now = maintenantParis();
   const ferm = fermetures(p);
   let n = 0;
-  const opps = await findRecords('opportunities', 'and(dispositif[eq]:INTER,etapeInter[in]:[CONTACTE,DEVIS_ENVOYE])', 200);
-  for (const opp of opps) {
-    const envoyes = await findRecords('envoisMail', `and(affaireId[eq]:${opp.id},statut[eq]:ENVOYE)`, 50);
-    for (const [declencheur, r] of Object.entries(RELANCES) as [Relance, (typeof RELANCES)[Relance]][]) {
-      if (opp.etapeInter !== r.etape) continue;
-      const source = envoyes
-        .filter((e) => (r.apres as readonly string[]).includes(e.codeMail))
-        .sort((a, b) => String(b.dateEnvoi).localeCompare(String(a.dateEnvoi)))[0];
-      if (!source?.dateEnvoi) continue;
-      const depuis = maintenantParis(new Date(source.dateEnvoi)).iso;
-      if (joursOuvresEntre(depuis, now.iso, ferm) < r.jours) continue;
-      if (await mettreEnFile(opp, declencheur)) n += 1;
+  for (const [dispositif, conf] of Object.entries(PIPELINES_MAILS)) {
+    const etapes = [...new Set(Object.values(conf.relances).map((r) => r.etape))];
+    if (!etapes.length) continue;
+    const opps = await findRecords('opportunities', `and(dispositif[eq]:${dispositif},${conf.champ}[in]:[${etapes.join(',')}])`, 200);
+    for (const opp of opps) {
+      const envoyes = await findRecords('envoisMail', `and(affaireId[eq]:${opp.id},statut[eq]:ENVOYE)`, 50);
+      for (const [declencheur, r] of Object.entries(conf.relances)) {
+        if (opp[conf.champ] !== r.etape) continue;
+        const source = envoyes
+          .filter((e) => r.apres.includes(e.codeMail))
+          .sort((a, b) => String(b.dateEnvoi).localeCompare(String(a.dateEnvoi)))[0];
+        if (!source?.dateEnvoi) continue;
+        const depuis = maintenantParis(new Date(source.dateEnvoi)).iso;
+        if (joursOuvresEntre(depuis, now.iso, ferm) < r.jours) continue;
+        if (await mettreEnFile(opp, declencheur)) n += 1;
+      }
     }
   }
   return n;

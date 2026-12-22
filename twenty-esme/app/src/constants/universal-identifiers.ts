@@ -88,4 +88,6 @@ export const MAILS = {
   lfEtapeModifiee: '2da783b0-a080-4a82-9824-9d67c3306ad9',
   lfFile: '0673f2ca-4cdf-4948-80ef-4750e1175830',
   lfFileRoute: '57abfb77-985d-42d5-8acd-ea37b94cfc46',
+  lfCandidatureCreee: 'a666c09a-e656-4e5e-959f-d63e4677111f',
+  lfCandidatureModifiee: '2b2d30f2-0927-4e2a-995c-24bfde2a2de1',
 };

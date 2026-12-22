@@ -43,6 +43,8 @@ def main() -> int:
                       icon="IconTargetArrow", target_icon="IconMailForward")
     m.ensure_relation(o, "contact", "Contact", "person", "envoisMail", "Mails automatiques",
                       icon="IconUser", target_icon="IconMailForward")
+    m.ensure_relation(o, "candidature", "Candidature", "candidature", "envoisMail", "Mails automatiques",
+                      icon="IconFileCv", target_icon="IconMailForward")
     print("\n".join(m.log))
 
     rows = tw.get("/rest/parametres", params={"filter": "name[eq]:LIEN_CATALOGUE_GENERAL"})["data"]["parametres"]

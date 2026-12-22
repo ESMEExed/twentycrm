@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { MAILS_INTER } from 'src/data/mails-inter';
-import { choisirModele, cibleDe, dateHeureParis, dateLongue, modaliteRdv, duree, euros, rendreCorps, rendreObjet, variablesManquantes } from 'src/lib/mails';
+import { MODELES } from 'src/data/mails-modeles';
+import { MAILS_CANDIDAT, PIPELINES_MAILS, choisirModele, cibleDe, etapeAttendue, dateHeureParis, dateLongue, modaliteRdv, duree, euros, rendreCorps, rendreObjet, variablesManquantes } from 'src/lib/mails';
 
 describe('Choix du modèle de mail', () => {
+  const E = { cible: 'ENTREPRISE' as const };
   it('distingue entreprise et particuliers', () => {
     expect(cibleDe({ typeContact: 'ENTREPRISE' })).toBe('ENTREPRISE');
     expect(cibleDe(null)).toBe('ENTREPRISE');
@@ -11,26 +12,50 @@ describe('Choix du modèle de mail', () => {
     expect(cibleDe({ typeContact: 'PARTICULIER', statutPro: 'SALARIE' })).toBe('SAL');
     expect(cibleDe({ typeContact: 'PARTICULIER', statutPro: 'GERANT' })).toBe('AUT');
   });
-  it('choisit le bon code', () => {
-    expect(choisirModele('LEAD', 'ENTREPRISE')).toEqual({ code: 'INTER_MAIL_1' });
-    expect(choisirModele('LEAD', 'DE')).toEqual({ code: 'INTER_MAIL_1_DE' });
-    expect(choisirModele('RELANCE_LEAD', 'SAL')).toEqual({ code: 'INTER_MAIL_2_PART' });
-    expect(choisirModele('LEAD_IDENTIFIE', 'ENTREPRISE')).toEqual({ code: 'INTER_MAIL_3' });
-    expect(choisirModele('RELANCE_FROID_2', 'ENTREPRISE')).toEqual({ code: 'INTER_MAIL_5' });
-    expect(choisirModele('FINANCEMENT_EN_COURS', 'AUT')).toEqual({ code: 'INTER_MAIL_10_AUT' });
-    expect(choisirModele('GAGNE', 'DE')).toEqual({ code: 'INTER_MAIL_11_PART' });
-    expect(choisirModele('RELANCE_DEVIS', 'ENTREPRISE')).toEqual({ code: 'INTER_MAIL_9' });
+  it('Inter : choisit le bon code', () => {
+    expect(choisirModele('INTER', 'LEAD', E)).toEqual({ code: 'INTER_MAIL_1' });
+    expect(choisirModele('INTER', 'LEAD', { cible: 'DE' })).toEqual({ code: 'INTER_MAIL_1_DE' });
+    expect(choisirModele('INTER', 'RELANCE_LEAD', { cible: 'SAL' })).toEqual({ code: 'INTER_MAIL_2_PART' });
+    expect(choisirModele('INTER', 'LEAD_IDENTIFIE', E)).toEqual({ code: 'INTER_MAIL_3' });
+    expect(choisirModele('INTER', 'RELANCE_FROID_2', E)).toEqual({ code: 'INTER_MAIL_5' });
+    expect(choisirModele('INTER', 'FINANCEMENT_EN_COURS', { cible: 'AUT' })).toEqual({ code: 'INTER_MAIL_10_AUT' });
+    expect(choisirModele('INTER', 'GAGNE', { cible: 'DE' })).toEqual({ code: 'INTER_MAIL_11_PART' });
+    expect(choisirModele('INTER', 'RELANCE_DEVIS', E)).toEqual({ code: 'INTER_MAIL_9' });
+  });
+  it('Intra : lead entrant ou à froid, versions sur mesure', () => {
+    expect(choisirModele('INTRA', 'LEAD', E)).toEqual({ code: 'INTRA_MAIL_1' });
+    expect(choisirModele('INTRA', 'LEAD', { ...E, froid: true })).toEqual({ code: 'INTRA_MAIL_2' });
+    expect(choisirModele('INTRA', 'RDV_DECOUVERTE', { ...E, surMesure: true })).toEqual({ code: 'INTRA_MAIL_6_SM' });
+    expect(choisirModele('INTRA', 'GAGNE', { ...E, surMesure: true })).toEqual({ code: 'INTRA_MAIL_10' });
+    expect(choisirModele('INTRA', 'PLANIFICATION', { ...E, surMesure: true })).toEqual({ code: 'INTRA_MAIL_11_SM' });
+    expect(choisirModele('INTRA', 'PERDU', E)).toEqual({ code: 'INTRA_MAIL_13' });
+  });
+  it('POEI : étapes et relances', () => {
+    expect(choisirModele('POEI', 'OFFRE_REPEREE', E)).toEqual({ code: 'POEI_MAIL_1' });
+    expect(choisirModele('POEI', 'RELANCE_FROID_2', E)).toEqual({ code: 'POEI_MAIL_3' });
+    expect(choisirModele('POEI', 'EMBAUCHES_CONFIRMEES', E)).toEqual({ code: 'POEI_MAIL_11' });
+    expect('refus' in choisirModele('POEI', 'OFFRE_REPEREE', { cible: 'DE' })).toBe(true);
+    for (const code of Object.values(MAILS_CANDIDAT)) expect(MODELES[code]).toBeTruthy();
   });
   it('refuse la prospection à froid vers un particulier', () => {
-    expect('refus' in choisirModele('LEAD_IDENTIFIE', 'DE')).toBe(true);
-    expect('refus' in choisirModele('CONTACTE', 'ENTREPRISE')).toBe(true);
+    expect('refus' in choisirModele('INTER', 'LEAD_IDENTIFIE', { cible: 'DE' })).toBe(true);
+    expect('refus' in choisirModele('INTER', 'CONTACTE', E)).toBe(true);
+    expect('refus' in choisirModele('APPEL_OFFRES', 'LEAD', E)).toBe(true);
   });
-  it('a un modèle pour chaque cas', () => {
-    for (const d of ['LEAD', 'RELANCE_LEAD', 'RDV_PLANIFIE', 'QUALIFIE', 'DEVIS_ENVOYE', 'RELANCE_DEVIS', 'FINANCEMENT_EN_COURS', 'GAGNE', 'SESSION_CONFIRMEE', 'FIN_FORMATION', 'PERDU'])
-      for (const c of ['ENTREPRISE', 'DE', 'SAL', 'AUT'] as const) {
-        const r = choisirModele(d, c);
-        expect('code' in r && MAILS_INTER[r.code]).toBeTruthy();
-      }
+  it('a un modèle pour chaque étape et chaque relance', () => {
+    for (const [dispositif, conf] of Object.entries(PIPELINES_MAILS))
+      for (const d of [...conf.etapes, ...Object.keys(conf.relances)])
+        for (const cible of ['ENTREPRISE', 'DE', 'SAL', 'AUT'] as const)
+          for (const surMesure of [false, true]) {
+            const r = choisirModele(dispositif, d, { cible, surMesure });
+            const froidParticulier = 'refus' in r && r.refus.includes('froid');
+            expect(froidParticulier || ('code' in r && !!MODELES[r.code])).toBe(true);
+          }
+  });
+  it('étape attendue au moment de l’envoi', () => {
+    expect(etapeAttendue('INTRA', 'RELANCE_DEVIS')).toBe('PROPOSITION_ENVOYEE');
+    expect(etapeAttendue('POEI', 'RELANCE_FROID_1')).toBe('ENTREPRISE_CONTACTEE');
+    expect(etapeAttendue('INTER', 'GAGNE')).toBe('GAGNE');
   });
 });
 
