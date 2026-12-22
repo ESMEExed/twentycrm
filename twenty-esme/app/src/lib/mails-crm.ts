@@ -324,7 +324,9 @@ const controlerEtEnvoyer = async (e: Envoi): Promise<Resultat> => {
     const blanche = listeBlanche(p);
     if (!blanche.length) return bloquer(ligne.id, 'BLOQUE', 'mode test : LISTE_BLANCHE_TEST est vide', extra);
     if (!blanche.includes(email)) {
-      if (!estTest(...e.fiches, personne)) return bloquer(ligne.id, 'BLOQUE', 'mode test : contact réel, aucun envoi', extra);
+      // Pendant les tests, les leads du site internet sont des essais : leurs mails partent vers l'adresse de test
+      const leadSite = personne.sourceLead === 'SITE_WEB';
+      if (!leadSite && !estTest(...e.fiches, personne)) return bloquer(ligne.id, 'BLOQUE', 'mode test : contact réel, aucun envoi', extra);
       destinataire = blanche[0];
     }
   }
